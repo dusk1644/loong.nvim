@@ -39,6 +39,7 @@ M.defaults = {
   pane_frame_edges = "screen", -- "screen"（贴屏幕边也画，默认，保证框可见）| "shared"（只画窗间分隔线）
   frame_corner = "meander", -- 四角：meander（╔╗╚╝，默认）| square（┌┐└┘）| round（╭╮╰╯）
   accent = "shichen", -- 点缀色来源：shichen（随时辰，默认）| cinnabar（固定银朱）
+  theme = "封狼居胥", -- 子主题：封狼居胥 | 只此青綠 | 昭昭日月
   variant = "default", -- "default" | "blade" | "paper"
 }
 
@@ -151,6 +152,23 @@ local function validate_field(key, value)
       vim.log.levels.WARN
     )
     return config.winborder, false
+  end
+
+  if key == "theme" then
+    local themes = require("loong.themes")
+    local canonical = themes.resolve_name(value)
+    if canonical ~= nil then
+      return canonical, true
+    end
+    vim.notify(
+      ("loong: 未知 theme %q，已保持为 %s（可选 %s）"):format(
+        tostring(value),
+        tostring(config.theme),
+        table.concat(themes.ORDER, " | ")
+      ),
+      vim.log.levels.WARN
+    )
+    return config.theme, false
   end
 
   if key == "variant" then

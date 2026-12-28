@@ -15,10 +15,24 @@
   <img src="https://img.shields.io/badge/License-MIT-B91C1C?logo=opensourceinitiative&logoColor=white" alt="License: MIT" />
 </div>
 
-黑底 + 中国古典红的 Neovim 主题。**红是点睛，不是底色**：正文暖白（缟），
-点睛色（默认银朱）只留给光标和聚焦 pane 的框，随时辰换色；结构边框用低饱和的
-暗胭脂安静退后，关键字走绛紫，青/蓝/金各自承担语义 —— 留白透气，点睛色只在你聚焦
-的地方亮一下。
+一套中国古典美学 Neovim **配色精选集**与**界面组件套件**。配色以墨底暖白（缟）与宣纸浅底为共同基底、重彩只作框饰与点睛，收录**封狼居胥**、**只此青綠**、**昭昭日月**等多套古典子主题，并可与深色 / 高对比 / 宣纸变体自由组合；界面层自带玄龙启动页、模式印章、十二时辰状态栏与时辰点缀色、盒线分屏边框与聚焦 pane 框，既可成套启用，也能在纯组件模式下搭配任意其他配色独立使用。
+
+## 配色精选（子主题）
+
+loong 内置多套风格迥异的古典子主题，由 `theme` 切换（默认 `"封狼居胥"`），并与 `variant`（`default` / `blade` / `paper`）正交组合。子主题重塑整套界面的框饰与气质（结构边框、标题、活动标签、当前行号、浮窗与补全匹配、玄龙启动页、模式印章），代码语法可读性与十二时辰点缀色（`accent = "shichen"`）保持独立不变。
+
+| 子主题 | 意境 | 配色法则 | 核心色 |
+|---|---|---|---|
+| `"封狼居胥"`（默认） | 汉风雄浑大气 | **红暗金亮**：暗胭脂结构框 + 亮缃金高亮 + 银朱龙印 | `#5E272C` ![](https://placehold.co/16x16/5E272C/5E272C.png) `#F0C239` ![](https://placehold.co/16x16/F0C239/F0C239.png) `#F43E06` ![](https://placehold.co/16x16/F43E06/F43E06.png) |
+| `"只此青綠"` | 宋韵文艺顶峰 | **青暗绿亮**：暗青绿结构框 + 松花青绿高亮 + 石绿龙印 | `#1A4E43` ![](https://placehold.co/16x16/1A4E43/1A4E43.png) `#BCE672` ![](https://placehold.co/16x16/BCE672/BCE672.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
+| `"昭昭日月"` | 皇明炽烈明朗 | **黄暗红亮**：暗明黄结构框 + 亮朱红高亮 + 大明黄龙印 | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+
+```lua
+require("loong").setup({ theme = "只此青綠" })
+require("loong").setup({ theme = "昭昭日月" })
+```
+
+运行时可随时 `:Loong theme 封狼居胥|只此青綠|昭昭日月` 切换，且在 `loong-paper`（宣纸）与 `loong-blade`（高对比）下同样有对应调校。
 
 ## 三种模式
 
@@ -63,7 +77,7 @@ require("loong.logo").header()   -- 纯多行字符串
 require("loong.logo").snacks()   -- snacks.dashboard header
 ```
 
-header 颜色由主题的 `SnacksDashboardHeader`（银朱红，loong 的点睛红）负责。龙的样子见最上面的主图。
+header 颜色由主题的 `SnacksDashboardHeader` 负责，随当前子主题变化（封狼居胥为银朱、只此青綠为石绿、昭昭日月为大明黄）。龙的样子见最上面的主图。
 
 ### 印章
 
@@ -149,7 +163,7 @@ split 之间的分隔是盒线画出来的：默认一格双线回纹，另外�
 | `"meander"`（默认） | `║ ═ ╠ ╣ ╩ ╦ ╬` 双线回纹盒线，split 拐角相连 |
 | `"lattice"` | `┃ ━ ┫ ┣ ┻ ┳ ╋` 单线盒线，split 拐角相连 |
 | `"ice"` | `┊ ┄` 断续线，像冰面裂纹；Box Drawing 没有虚线拐角，交汇处只能退成 `┼` |
-| `"gap"` | `█ ▄` 实心条：竖边整块、横边半块（字符格是 1:2，不这样横条会粗一倍），像一条暗红留白 |
+| `"gap"` | `█ ▄` 实心条：竖边整块、横边半块（字符格是 1:2，不这样横条会粗一倍），像一条低饱和留白分隔带 |
 | `"none"` | 不覆盖 `fillchars`（切回时还原主题改过的分隔字符），分隔线仍使用主题色 |
 
 Neovim 的 split 之间固定只有 1 格，原生做不出真正多格 gap；屏幕最外沿也没有外框。
@@ -176,7 +190,9 @@ Neovim 的 split 之间固定只有 1 格，原生做不出真正多格 gap；�
 只想用矩形框、不要盒线的话：`border = "none"` + `pane_frame = true`。
 `:Loong pane_frame` 可运行时开关。
 
-## 色板
+## 基础色板
+
+下表为共享基础色板及默认子主题「封狼居胥」的框饰色；切换 `theme` 时结构边框、标题高亮与龙印会自动切换为对应子主题配色，点睛色随当前时辰变化，见[中国时辰](#中国时辰)。
 
 | 角色 | 中文名 | HEX | |
 |---|---|---|---|
@@ -191,8 +207,6 @@ Neovim 的 split 之间固定只有 1 格，原生做不出真正多格 gap；�
 | 字符串 | 竹青 | `#789262` | ![](https://placehold.co/20x20/789262/789262.png) |
 | 注释 | 苍 | `#75878A` | ![](https://placehold.co/20x20/75878A/75878A.png) |
 | 正文 | 缟 | `#EDE6DA` | ![](https://placehold.co/20x20/EDE6DA/EDE6DA.png) |
-
-点睛色会随当前时辰变化，见[中国时辰](#中国时辰)。
 
 ## 要求
 
@@ -252,6 +266,7 @@ require("loong").setup({
   pane_frame_edges = "screen", -- "screen" 贴屏幕边也画（默认，框完整）| "shared" 只画窗间分隔线
   frame_corner = "meander",   -- pane 框四角：meander（╔╗╚╝）| square（┌┐└┘）| round（╭╮╰╯）
   accent = "shichen",         -- 点缀色来源：shichen（随时辰，默认）| cinnabar（固定银朱）
+  theme = "封狼居胥",          -- 子主题："封狼居胥"（默认）| "只此青綠" | "昭昭日月"
   variant = "default",        -- "default" | "blade" | "paper"
   on_colors = function(c) end,        -- 在高亮生成前改生效色板
   on_highlights = function(hl, c) end, -- 改/覆盖高亮组
@@ -287,6 +302,7 @@ vim.cmd.colorscheme("loong-paper")  -- 浅色（宣纸）
 require("loong").setup({
   on_colors = function(c)
     c.bg = "#0A0A0C"          -- 改生效色板（随变体）
+    c.ui_primary = "#EACD76"  -- 改子主题界面主高亮（另有 ui_secondary / ui_emblem / ui_scope 等）
   end,
   on_highlights = function(hl, c)
     hl.Comment = { fg = c.muted, italic = false }
@@ -294,6 +310,8 @@ require("loong").setup({
   end,
 })
 ```
+
+> 界面标题、匹配、玄龙与印章等由 `c.ui_primary` / `c.ui_secondary` / `c.ui_emblem` / `c.ui_heading1` / `c.ui_scope` / `c.ui_visual` / `c.ui_terminal` 控制，与语法语义色（`c.gold` / `c.red_bright` 等）解耦；在默认子主题「封狼居胥」下改 `c.gold` 等仍会向下兼容同步到对应 `ui_*`，其他子主题下请直接改 `c.ui_*`。
 
 运行时读取当前色板：
 
@@ -313,7 +331,7 @@ colors.util.contrast("#EDE6DA", "#0B0B0D")  -- 15.86
 
 ## 终端 / 编辑器配套
 
-`extras/` 提供从色板直接生成的配套配色（不手抄 hex），覆盖 default / blade / paper：
+`extras/` 提供从默认子主题（封狼居胥）色板直接生成的配套配色（不手抄 hex），覆盖 default / blade / paper：
 
 - `extras/windows-terminal/*.json` — Windows Terminal 配色方案
 - `extras/wezterm/*.toml` — WezTerm 的 `[colors]`
@@ -340,6 +358,7 @@ nvim --headless --clean --cmd "set rtp+=." \
 :Loong border meander|lattice|ice|gap|none  边框样式
 :Loong winborder rounded|...|false     浮窗边框（false 表示不修改）
 :Loong frame_corner meander|square|round  pane 框四角
+:Loong theme 封狼居胥|只此青綠|昭昭日月  切换子主题
 :Loong variant default|blade|paper      切换变体
 :Loong accent shichen|cinnabar          点缀色来源（时辰 / 固定银朱）
 :Loong transparent                      翻转透明背景
@@ -362,8 +381,8 @@ nvim --headless --clean --cmd "set rtp+=." \
 
 ## lualine
 
-主题文件已内置。loong 加载时会把默认的 `mode` 段自动换成印章式（朱底单字
-`常/挿/視/擇/令/替`）——所以**零配置**印章就是开的：`lualine_a` 还是默认的
+主题文件已内置。loong 加载时会把默认的 `mode` 段自动换成印章式（色块压单字
+`常/挿/視/擇/令/替`，Normal 模式随当前子主题变色）——所以**零配置**印章就是开的：`lualine_a` 还是默认的
 `{ "mode" }` 就换，自己配过的段不动（想关掉设 `seal = false`）：
 
 ```lua

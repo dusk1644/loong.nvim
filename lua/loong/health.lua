@@ -53,6 +53,8 @@ function M.check()
   -- 显示中的变体可能与持久配置不同（用户改 'background' 时按背景自动切换），
   -- 所以报告实际生效的那个，并在不一致时把持久值也写出来。
   if config.uses_colorscheme(cfg) then
+    local theme_name = require("loong.themes").normalize(cfg.theme)
+    h.info("子主题: " .. theme_name)
     local active_variant = require("loong").active()
     local variant_line = "变体: " .. tostring(active_variant or cfg.variant)
     local note = "background = " .. vim.o.background
@@ -62,10 +64,11 @@ function M.check()
     h.info(variant_line .. "（" .. note .. "）")
   end
 
-  -- 三个变体都检查：只测当前变体的话，blade / paper 的对比度从来没被验证过。
+  -- 三个变体都检查（叠加当前子主题）：只测当前变体的话，blade / paper 的对比度从来没被验证过。
   local variants = require("loong.variants")
+  local active_theme = require("loong.themes").normalize(cfg.theme)
   for _, variant in ipairs({ "default", "blade", "paper" }) do
-    local p = variants.resolve(variant)
+    local p = variants.resolve(variant, active_theme)
     local tag = "[" .. variant .. "] "
     check_contrast(h, tag .. "正文 (Normal)", p.fg, p.bg, 12)
     check_contrast(h, tag .. "注释 (Comment)", p.muted, p.bg, 4.5)
@@ -74,6 +77,8 @@ function M.check()
     check_contrast(h, tag .. "字符串 (String)", p.green, p.bg, 4.5)
     check_contrast(h, tag .. "类型 (Type)", p.blue, p.bg, 4.5)
     check_contrast(h, tag .. "错误 (DiagnosticError)", p.red, p.bg, 4.5)
+    check_contrast(h, tag .. "界面主高亮 (Title)", p.ui_primary, p.bg, 4.5)
+    check_contrast(h, tag .. "徽记/印章 (Emblem)", p.ui_emblem, p.bg, 4.5)
   end
 
   -- 正在显示的那张色板再单独测一遍：上面三个是 variants.resolve() 的原始色板，
@@ -88,6 +93,8 @@ function M.check()
     check_contrast(h, tag .. "字符串 (String)", active_palette.green, active_palette.bg, 4.5)
     check_contrast(h, tag .. "类型 (Type)", active_palette.blue, active_palette.bg, 4.5)
     check_contrast(h, tag .. "错误 (DiagnosticError)", active_palette.red, active_palette.bg, 4.5)
+    check_contrast(h, tag .. "界面主高亮 (Title)", active_palette.ui_primary or active_palette.gold, active_palette.bg, 4.5)
+    check_contrast(h, tag .. "徽记/印章 (Emblem)", active_palette.ui_emblem or active_palette.red_bright, active_palette.bg, 4.5)
   end
 
   if not config.uses_colorscheme(cfg) then

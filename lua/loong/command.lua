@@ -25,6 +25,11 @@ local function variant_values()
   return out
 end
 
+--- 子主题名从 themes.ORDER 读取，新增子主题无需改命令。
+local function theme_values()
+  return vim.deepcopy(require("loong.themes").ORDER)
+end
+
 --- 补全：从候选里挑以 `arg` 开头的项
 local function complete_list(values, arg)
   local out = {}
@@ -240,6 +245,17 @@ local handlers = {
     toggle("terminal_colors", "terminal_colors", "colorscheme")
   end,
 
+  theme = function(arg)
+    local themes = require("loong.themes")
+    local canonical = themes.resolve_name(arg)
+    if not canonical then
+      vim.notify("loong: theme 取值 " .. table.concat(theme_values(), " | "), vim.log.levels.WARN)
+      return
+    end
+    cfg.set("theme", canonical)
+    apply_scoped("colorscheme", "theme", canonical)
+  end,
+
   variant = function(arg)
     local values = variant_values()
     if not vim.tbl_contains(values, arg) then
@@ -262,7 +278,7 @@ local handlers = {
     local c = require("loong").opts()
     local lines = { "# loong config" }
     for _, k in ipairs({
-      "mode", "variant", "accent", "offset", "border", "winborder", "transparent", "dim_inactive",
+      "mode", "theme", "variant", "accent", "offset", "border", "winborder", "transparent", "dim_inactive",
       "active_border", "pane_frame", "pane_frame_mode", "pane_frame_edges", "frame_corner",
       "italic_comments", "bold_keywords", "seal", "clock", "logo", "terminal_colors",
     }) do
@@ -300,6 +316,16 @@ function M.complete(_, arg)
   end
   if sub == "winborder" then
     return complete_list(WINBORDER_VALUES, val or "")
+  end
+  if sub == "theme" then
+    local candidates = theme_values()
+    local aliases = {}
+    for alias in pairs(require("loong.themes").ALIASES) do
+      aliases[#aliases + 1] = alias
+    end
+    table.sort(aliases)
+    vim.list_extend(candidates, aliases)
+    return complete_list(candidates, val or "")
   end
   if sub == "variant" then
     return complete_list(variant_values(), val or "")

@@ -7,8 +7,8 @@ local config = require("loong.config")
 -- 当前正在显示的变体（含 `:colorscheme loong-paper` 这种临时变体）。
 -- `:Loong` 的运行时开关靠它保持变体，不会一按开关就弹回默认。
 local active_variant = nil
--- 最近一次 load 的 palette / 生效配置 / 时辰下标 / 变体原框色，供跨时辰局部刷新。
-local active_palette, active_opts, accent_index, active_border_base
+-- 最近一次 load 的 palette / 生效配置 / 时辰下标 / 变体原框色 / 子主题，供跨时辰局部刷新。
+local active_palette, active_opts, accent_index, active_border_base, active_theme
 -- 上一次 load 后的 'background'，以及最近用过的深色变体。
 -- 用户改 'background' 时 Neovim 会重入 colors/loong.lua：靠这两个值认出
 -- 「这是背景切换」而不是普通重载，从而自动换到对应的深浅变体。
@@ -50,7 +50,20 @@ function M.clear_active()
   active_opts = nil
   accent_index = nil
   active_border_base = nil
+  active_theme = nil
 end
+
+-- on_colors 中修改基础语义色（如 c.gold / c.red_bright）且未单独改同名 ui_* 时，
+-- 若原本该 ui_* 角色直接继承自基础语义色（例如默认 han 子主题），同步透传以保持向后兼容。
+local UI_BASE_LINKS = {
+  { "ui_primary", "gold" },
+  { "ui_secondary", "gold_soft" },
+  { "ui_emblem", "red_bright" },
+  { "ui_heading1", "red_deep" },
+  { "ui_scope", "cyan" },
+  { "ui_visual", "gold" },
+  { "ui_terminal", "cyan" },
+}
 
 --- 运行用户 on_colors 钩子；若改了语义色但未手改 c.terminal，同步重建 terminal 16 色。
 ---@param palette table
@@ -60,24 +73,40 @@ local function apply_on_colors(palette, effective)
     return
   end
   local orig_term = vim.deepcopy(palette.terminal)
+  local snap = {}
+  for _, pair in ipairs(UI_BASE_LINKS) do
+    snap[pair[1]] = palette[pair[1]]
+    snap[pair[2]] = palette[pair[2]]
+  end
   local ok, err = pcall(effective.on_colors, palette)
   if not ok then
     vim.notify("loong: on_colors 出错: " .. tostring(err), vim.log.levels.ERROR)
-  elseif vim.deep_equal(palette.terminal, orig_term) then
+    return
+  end
+  for _, pair in ipairs(UI_BASE_LINKS) do
+    local ui_key, base_key = pair[1], pair[2]
+    if palette[ui_key] == snap[ui_key] and snap[ui_key] == snap[base_key] and palette[base_key] ~= snap[base_key] then
+      palette[ui_key] = palette[base_key]
+    end
+  end
+  if vim.deep_equal(palette.terminal, orig_term) then
     palette.terminal = require("loong.variants").build_terminal(palette, effective.background)
   end
 end
 
---- 取指定变体的完整色板（包含 on_colors 改动与时辰点缀色）。
---- 若恰好是当前正在显示的变体，直接复用 active_palette；否则按当前配置现场解析。
+--- 取指定变体与子主题的完整色板（包含 on_colors 改动与时辰点缀色）。
+--- 若恰好是当前正在显示的变体与子主题，直接复用 active_palette；否则按当前配置现场解析。
 ---@param variant? string
+---@param theme? string
 ---@return table
-function M.palette_for(variant)
-  local target = variant or active_variant or config.get().variant
-  if active_palette and M.is_active() and target == active_variant then
+function M.palette_for(variant, theme)
+  local current = config.get()
+  local target = variant or active_variant or current.variant
+  local target_theme = require("loong.themes").normalize(theme or current.theme)
+  if active_palette and M.is_active() and target == active_variant and target_theme == active_theme then
     return active_palette
   end
-  local effective, palette = M.resolve(target)
+  local effective, palette = M.resolve(target, target_theme)
   apply_on_colors(palette, effective)
   local idx = require("loong.clock").index({ offset = effective.offset })
   require("loong.variants").apply_accent(palette, effective.accent, idx, palette.border_active)
@@ -86,16 +115,19 @@ end
 
 --- 计算生效配置：用户显式值 > 变体默认值 > 全局默认值。
 ---@param variant? string 本次渲染使用的变体（nil = 用 config.variant）
+---@param theme? string 本次渲染使用的子主题（nil = 用 config.theme）
 ---@return table opts
 ---@return table palette
-function M.resolve(variant)
+function M.resolve(variant, theme)
   local current = config.get()
   local use_variant = variant or current.variant
+  local use_theme = require("loong.themes").normalize(theme or current.theme)
   local variants = require("loong.variants")
-  local palette, override = variants.resolve(use_variant)
+  local palette, override = variants.resolve(use_variant, use_theme)
 
   local opts = vim.deepcopy(current)
   opts.variant = use_variant
+  opts.theme = use_theme
   for key, value in pairs(override) do
     if not config.is_explicit(key) then
       opts[key] = value
@@ -230,6 +262,7 @@ function M.load(transient_variant, on_accent)
   active_palette = palette
   active_opts = effective
   active_border_base = base_border
+  active_theme = effective.theme
   accent_index = accent_idx
 
   require("loong.highlights").apply(effective, palette)

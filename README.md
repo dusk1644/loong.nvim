@@ -15,7 +15,24 @@
   <img src="https://img.shields.io/badge/License-MIT-B91C1C?logo=opensourceinitiative&logoColor=white" alt="License: MIT" />
 </div>
 
-A Neovim colorscheme with a black background and classical Chinese reds. **Red is an accent, not the base**: body text is warm white (缟, gǎo), the accent (cinnabar 银朱 by default) lights only the cursor and the focused pane frame, structural borders recede quietly in muted rouge (暗胭脂), keywords use dark purple (绛紫), and cyan, blue and gold each carry their own semantics — plenty of breathing room, with the accent lighting up only where you focus.
+A curated classical Chinese Neovim **colorscheme collection** and **UI components suite**. Built on shared ink-black and rice-paper foundations with restrained, legible syntax colors, loong brings together distinct Chinese aesthetic sub-themes — **封狼居胥** (`han`), **只此青綠** (`song`), and **昭昭日月** (`ming`) — combinable with dark, high-contrast, and light variants. Its UI layer bundles a coiled-dragon dashboard logo, seal-style mode indicator, Chinese hour clock & twelve-hour accent, box-drawn split borders, and a focused-pane frame — usable together as a cohesive theme or standalone on top of any other colorscheme.
+
+## Curated Colorschemes (Sub-themes)
+
+loong ships multiple distinct sub-themes selectable via `theme` (default `"封狼居胥"` / `"han"`), orthogonal to `variant` (`default` / `blade` / `paper`). Canonical names are Traditional Chinese, and ASCII aliases (`"han"`, `"song"`, `"ming"`) are accepted everywhere for convenience. Sub-themes reshape structural borders, titles, active tabs, cursor line numbers, float/picker matches, the coiled-dragon logo, and the Normal-mode seal, while keeping syntax legibility and `accent = "shichen"` untouched.
+
+| Sub-theme (Alias) | Spirit | Contrast principle | Key colors |
+|---|---|---|---|
+| `"封狼居胥"` (`"han"`, default) | Han — bold & monumental | **Dark red, bright gold**: muted rouge borders + light gold highlights + cinnabar emblem | `#5E272C` ![](https://placehold.co/16x16/5E272C/5E272C.png) `#F0C239` ![](https://placehold.co/16x16/F0C239/F0C239.png) `#F43E06` ![](https://placehold.co/16x16/F43E06/F43E06.png) |
+| `"只此青綠"` (`"song"`) | Song — poetic & refined | **Dark teal, bright green**: deep celadon borders + willow-green highlights + mineral teal emblem | `#1A4E43` ![](https://placehold.co/16x16/1A4E43/1A4E43.png) `#BCE672` ![](https://placehold.co/16x16/BCE672/BCE672.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
+| `"昭昭日月"` (`"ming"`) | Ming — radiant & imperial | **Dark yellow, bright red**: muted imperial-yellow borders + bright vermilion highlights + imperial-yellow emblem | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+
+```lua
+require("loong").setup({ theme = "只此青綠" }) -- or "song"
+require("loong").setup({ theme = "昭昭日月" }) -- or "ming"
+```
+
+Switch live at runtime with `:Loong theme 封狼居胥|只此青綠|昭昭日月` (or `:Loong theme han|song|ming`). Each sub-theme has tuned palettes for `default`, `blade` (high contrast), and `paper` (rice paper).
 
 ## Modes
 
@@ -62,8 +79,7 @@ require("loong.logo").header()   -- plain multi-line string
 require("loong.logo").snacks()   -- snacks.dashboard header
 ```
 
-The header colour is the theme's `SnacksDashboardHeader` (cinnabar red, the loong
-signature red). The dragon itself is the image at the top of this page.
+The header colour is the theme's `SnacksDashboardHeader`, following the active sub-theme (cinnabar for 封狼居胥, mineral teal for 只此青綠, imperial yellow for 昭昭日月). The dragon itself is the image at the top of this page.
 
 ### Mode seal
 
@@ -156,7 +172,7 @@ with three other looks.
 | `"meander"` (default) | Double-line box drawing `║ ═ ╠ ╣ ╩ ╦ ╬`; split corners join up |
 | `"lattice"` | Single-line box drawing `┃ ━ ┫ ┣ ┻ ┳ ╋`; split corners join up |
 | `"ice"` | Dashed box drawing `┊ ┄` — reads as cracks in ice rather than a wooden lattice. Box Drawing has no dashed junctions, so crossings fall back to `┼` |
-| `"gap"` | Solid bar `█ ▄`: full block for vertical, half block for horizontal, so both read equally thick — a dark-red gutter |
+| `"gap"` | Solid bar `█ ▄`: full block for vertical, half block for horizontal, so both read equally thick — a solid muted gutter |
 | `"none"` | Leaves `fillchars` untouched (restores the separator glyphs the theme changed when switching back); separators still use theme colors |
 
 A Neovim split is fixed at one cell, so a true multi-cell gap is not natively possible,
@@ -189,7 +205,9 @@ Want the frame without box lines? `border = "none"` + `pane_frame = true`.
 Toggle at runtime with `:Loong pane_frame`, switch how long it stays with
 `:Loong pane_frame_mode flash|always|off`.
 
-## Palette
+## Base Palette
+
+The table below shows the shared base palette with the default sub-theme (`封狼居胥`). Structural borders, UI titles and emblems follow the active `theme`, while the accent follows the current Chinese hour — see [Chinese hour](#chinese-hour).
 
 | Role | Name | HEX | |
 |---|---|---|---|
@@ -204,8 +222,6 @@ Toggle at runtime with `:Loong pane_frame`, switch how long it stays with
 | String | 竹青 (bamboo green) | `#789262` | ![](https://placehold.co/20x20/789262/789262.png) |
 | Comment | 苍 (pale grey) | `#75878A` | ![](https://placehold.co/20x20/75878A/75878A.png) |
 | Body text | 缟 (warm white) | `#EDE6DA` | ![](https://placehold.co/20x20/EDE6DA/EDE6DA.png) |
-
-The accent follows the current Chinese hour — see [Chinese hour](#chinese-hour).
 
 ## Requirements
 
@@ -266,6 +282,7 @@ require("loong").setup({
   pane_frame_edges = "screen", -- "screen": draw at screen edges too (default, complete frame) | "shared": real window seams only
   frame_corner = "meander",   -- pane frame corners: "meander" (╔╗╚╝) | "square" (┌┐└┘) | "round" (╭╮╰╯)
   accent = "shichen",         -- accent source: shichen (follow Chinese hour, default) | cinnabar (fixed)
+  theme = "封狼居胥",          -- sub-theme: "封狼居胥" (han) | "只此青綠" (song) | "昭昭日月" (ming)
   variant = "default",        -- "default" | "blade" | "paper"
   on_colors = function(c) end, -- tweak the resolved palette before highlights are built
   on_highlights = function(hl, c) end, -- tweak/override highlight definitions
@@ -304,6 +321,7 @@ The palette is exposed, and two hooks let you adjust it without forking:
 require("loong").setup({
   on_colors = function(c)
     c.bg = "#0A0A0C"          -- edit the resolved palette (per variant)
+    c.ui_primary = "#EACD76"  -- edit sub-theme UI highlight (also ui_secondary / ui_emblem / ui_scope ...)
   end,
   on_highlights = function(hl, c)
     hl.Comment = { fg = c.muted, italic = false }
@@ -311,6 +329,8 @@ require("loong").setup({
   end,
 })
 ```
+
+> Sub-theme chrome (titles, matches, dashboard dragon, mode seal, indent scope) reads from `c.ui_primary`, `c.ui_secondary`, `c.ui_emblem`, `c.ui_heading1`, `c.ui_scope`, `c.ui_visual`, and `c.ui_terminal` separately from syntax colors (`c.gold`, `c.red_bright`, ...). On the default `封狼居胥` (`han`) sub-theme, editing `c.gold` etc. still forwards to the linked `ui_*` keys for compatibility; on other sub-themes edit `c.ui_*` directly.
 
 Read the active palette at runtime:
 
@@ -330,7 +350,7 @@ the text contrast ratios of all three variants.
 
 ## Terminal / editor extras
 
-`extras/` ships matching colours generated straight from the palette (no hand-copied
+`extras/` ships matching colours generated straight from the default sub-theme (`封狼居胥`) palette (no hand-copied
 hex), for the default, blade and paper variants:
 
 - `extras/windows-terminal/*.json` — Windows Terminal colour schemes
@@ -358,6 +378,7 @@ Runtime tweaks, no restart needed:
 :Loong border meander|lattice|ice|gap|none  border style
 :Loong winborder rounded|...|false     float border (false leaves untouched)
 :Loong frame_corner meander|square|round  focused-pane frame corners
+:Loong theme 封狼居胥|只此青綠|昭昭日月  switch sub-theme (aliases: han | song | ming)
 :Loong variant default|blade|paper      switch variant
 :Loong accent shichen|cinnabar          accent source (Chinese hour / fixed cinnabar)
 :Loong transparent                      toggle transparent background
@@ -382,8 +403,8 @@ into `setup()` to persist.
 ## lualine
 
 The theme file is bundled. When loong loads it auto-swaps the default `mode`
-segment for the seal-style block (a cinnabar square with a single character
-`常/挿/視/擇/令/替`) — so with **zero config** the seal is on: a `lualine_a` that is
+segment for the seal-style block (a colored square with a single character
+`常/挿/視/擇/令/替`, Normal mode tinted by the active sub-theme) — so with **zero config** the seal is on: a `lualine_a` that is
 still the default `{ "mode" }` gets replaced, a custom one is left alone:
 
 ```lua

@@ -33,8 +33,22 @@ local ran, err, text = capture()
 t.ok(ran, ":checkhealth loong 报错: " .. tostring(err))
 t.ok(text:find("[default]", 1, true) ~= nil, "health 应检查三个默认变体")
 t.ok(text:find("[active]", 1, true) ~= nil, "health 应检查正在显示的色板")
+t.ok(text:find("子主题: 封狼居胥", 1, true) ~= nil, "health 应报告当前子主题")
 t.ok(text:find("err ", 1, true) == nil, "checkhealth 不应报 error")
 t.ok(text:find("warn [active] 注释", 1, true) == nil, "默认色板的注释对比度应达标")
+
+-- 三套子主题在 :checkhealth loong 下均无 error / warn
+for _, name in ipairs({ "只此青綠", "昭昭日月", "封狼居胥" }) do
+  require("loong").setup({ theme = name })
+  local ok_t, err_t, report_t = capture()
+  t.ok(ok_t, (":checkhealth loong (%s) 报错: %s"):format(name, tostring(err_t)))
+  t.ok(
+    report_t:find("子主题: " .. name, 1, true) ~= nil,
+    ("health 应报告子主题 %s"):format(name)
+  )
+  t.ok(report_t:find("err ", 1, true) == nil, ("health (%s) 不应报 error"):format(name))
+  t.ok(report_t:find("warn ", 1, true) == nil, ("health (%s) 不应报 warn: %s"):format(name, report_t))
+end
 
 -- on_colors 把注释改成跟背景同色：三个默认变体都测不出来，只有 [active] 那组能抓到
 require("loong").setup({

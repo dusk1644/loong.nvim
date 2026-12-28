@@ -191,17 +191,20 @@ function M.build_terminal(palette, background)
   }
 end
 
---- 计算某个变体最终的 palette + config
----@param name? string
+--- 计算某个变体 + 子主题最终的 palette + config
+---@param name? string 变体名（"default" | "blade" | "paper"）
+---@param theme? string 子主题名（"封狼居胥" | "只此青綠" | "昭昭日月"，默认 "封狼居胥"）
 ---@return table palette
 ---@return table opts
-function M.resolve(name)
-  local def = M.definitions[name or "default"]
+function M.resolve(name, theme)
+  local variant_name = name or "default"
+  local def = M.definitions[variant_name]
   if not def then
     error(("loong: 未知变体 %q"):format(tostring(name)))
   end
   local palette = vim.tbl_deep_extend("force", vim.deepcopy(base), def.palette or {})
   local opts = vim.deepcopy(def.opts or {})
+  require("loong.themes").apply(palette, theme, variant_name)
   palette.terminal = M.build_terminal(palette, opts.background)
   -- 时辰点缀（accent / border_active）不在这里叠加：它要等 on_colors 之后再算，
   -- 由 `require("loong").load()` 调 `M.apply_accent()` 应用，terminal 的亮红不受影响。

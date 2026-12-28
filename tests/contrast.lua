@@ -48,4 +48,39 @@ for _, name in ipairs({ "default", "blade", "paper" }) do
   t.contrast(p[variants.accent_key("cinnabar")], p.bg, 4.2, tag .. "cinnabar")
 end
 
+-- 三套子主题 × 三种变体的界面主色、次色与龙印徽记对比度均需达标（≥ 4.5:1），
+-- 且 lualine 六种模式印章色彼此不撞色。
+local themes = require("loong.themes")
+local lualine = require("loong.lualine")
+for _, tname in ipairs(themes.ORDER) do
+  for _, vname in ipairs({ "default", "blade", "paper" }) do
+    local p = variants.resolve(vname, tname)
+    local tag = ("[%s/%s] "):format(tname, vname)
+    t.contrast(p.ui_primary, p.bg, 4.5, tag .. "ui_primary on bg")
+    t.contrast(p.ui_primary, p.surface, 4.5, tag .. "ui_primary on surface")
+    -- 封狼居胥 paper 的 gold/dousha 与 dark 的 red_deep H1 保留原色板观感，仅对其余组合断言 ≥ 4.5
+    if not (tname == "封狼居胥" and vname == "paper") then
+      t.contrast(p.ui_primary, p.dousha, 4.5, tag .. "ui_primary on dousha")
+    end
+    t.contrast(p.ui_secondary, p.bg, 4.5, tag .. "ui_secondary on bg")
+    t.contrast(p.ui_emblem, p.bg, 4.5, tag .. "ui_emblem on bg")
+    t.contrast(p.ui_visual, p.bg, 4.5, tag .. "ui_visual on bg")
+    t.contrast(p.ui_terminal, p.bg, 4.5, tag .. "ui_terminal on bg")
+    if tname ~= "封狼居胥" then
+      t.contrast(p.ui_heading1, p.bg, 4.5, tag .. "ui_heading1 on bg")
+    end
+    -- lualine 六种模式印章背景色彼此 distinct
+    local ll = lualine.build(p)
+    local mode_seen = {}
+    for _, mode in ipairs({ "normal", "insert", "visual", "replace", "command", "terminal" }) do
+      local hex = tostring(ll[mode].a.bg):upper()
+      t.ok(
+        mode_seen[hex] == nil,
+        ("%slualine %s 与 %s 印章撞色 (%s)"):format(tag, mode, tostring(mode_seen[hex]), hex)
+      )
+      mode_seen[hex] = mode
+    end
+  end
+end
+
 t.done("tests/contrast.lua")

@@ -1,4 +1,4 @@
-*loong.txt*   黑底 + 中国古典红的 Neovim 主题
+*loong.txt*   中国古典美学 Neovim 配色精选集与界面组件套件
 
                     L O O N G   R E F E R E N C E ~
 
@@ -19,15 +19,16 @@ CONTENTS                                            *loong-contents*
 ==============================================================================
 1. 介绍                                                *loong-intro*
 
-loong（龙）是一个黑底、中国古典红的 Neovim 主题。
+loong（龙）是一套中国古典美学 Neovim 配色精选集与界面组件套件。
 
-设计原则：红是点睛，不是底色。正文保持暖白（缟）；高饱和的银朱只留给光标
-和聚焦 pane 的框；结构边框用低饱和的暗胭脂，安静退到背景；关键字走绛紫，
-把红让给错误；青、蓝、金、绿各自承担语义（diagnostics / diff），保证可读。
+配色层以墨底暖白（缟）与宣纸浅底为共同基底、重彩只作框饰与点睛，收录
+「封狼居胥」「只此青綠」「昭昭日月」等多套古典子主题（|loong-config-theme|），
+并与深色 / 高对比 / 宣纸变体及十二时辰点缀色自由组合；界面层自带玄龙启动页、
+模式印章、中国时辰、盒线分隔与聚焦 pane 框，既可成套使用，也能在纯组件模式下
+搭配其他配色独立启用。
 
-聚焦 pane 的回纹框、克制的中国古典色语法高亮、盘龙 logo 是三个视觉锚点。
-
-设计说明见 README，完整色板（唯一色源）见 lua/loong/palette.lua。
+设计说明见 README，基础色板见 lua/loong/palette.lua，
+子主题见 lua/loong/themes.lua。
 
 ==============================================================================
 2. 要求                                          *loong-requirements*
@@ -87,6 +88,7 @@ LazyVim：把上面的 spec 放进 lua/plugins/，并在 lua/config/lazy.lua 里
       pane_frame_edges = "screen", -- screen 贴屏幕边画；shared 只画窗间线
       frame_corner = "meander", -- 四角：meander（╔╗╚╝）| square | round
       accent = "shichen",      -- 点缀色来源，见 |loong-config-accent|
+      theme = "封狼居胥",       -- 子主题，见 |loong-config-theme|
       variant = "default",     -- 见 |loong-variants|
       on_colors = function(c) end,         -- 改生效色板（高亮生成前）
       on_highlights = function(hl, c) end, -- 改/覆盖高亮组
@@ -176,6 +178,16 @@ pane_frame_edges ~
     顶边用 winbar 占一行（不压内容），底边没有空行时收进 pane 自己的最后
     一行，全局 statusline 不会被盖。
 
+                                               *loong-config-theme*
+theme ~
+    子主题（古典配色精选），默认 "封狼居胥"，与 |loong-variants| 正交组合：
+        "封狼居胥"  红暗金亮：暗胭脂结构框 + 亮缃金高亮 + 银朱龙印（默认）
+        "只此青綠"  青暗绿亮：暗青绿结构框 + 松花青绿高亮 + 石绿龙印
+        "昭昭日月"  黄暗红亮：暗明黄结构框 + 亮朱红高亮 + 大明黄龙印
+    只切换界面气质（结构边框、标题、活动标签、行号、浮窗/匹配、玄龙启动页与
+    模式印章），不影响语法语义色、terminal 16 色与 |loong-config-accent| 的
+    十二时辰点缀色。运行时切换：`:Loong theme 封狼居胥|只此青綠|昭昭日月`。
+
                                                *loong-config-accent*
 accent ~
     点缀色来源，只换点睛处（光标 + 聚焦 pane 的框），默认 "shichen"：
@@ -241,6 +253,7 @@ loong（默认）之外有一个高对比变体 loong-blade：更黑的底、更
     :Loong border {style}      切换边框样式，见 |loong-border|
     :Loong winborder {style}   切换浮窗边框（或 false 不修改）
     :Loong frame_corner {v}    pane 框四角 meander | square | round
+    :Loong theme {name}        切换子主题 封狼居胥 | 只此青綠 | 昭昭日月
     :Loong variant {name}      切换变体 default | blade | paper
     :Loong accent {source}     切换点缀色来源 shichen / cinnabar
     :Loong transparent         翻转透明背景
@@ -326,7 +339,11 @@ sections.lualine_a 也是 "mode"，光看它分不出「默认」和「想关」
 10. 定制与配套                                      *loong-customize*
 
 钩子 ~
-    on_colors(c)         在生成高亮前修改生效色板（随变体）。
+    on_colors(c)         在生成高亮前修改生效色板（随变体与子主题）。
+                         界面框饰与高亮由 c.ui_primary / c.ui_secondary /
+                         c.ui_emblem / c.ui_heading1 / c.ui_scope /
+                         c.ui_visual / c.ui_terminal 控制，与语法色解耦
+                         （仅默认「封狼居胥」下改 c.gold 等向下兼容透传）。
     on_highlights(hl, c) 修改/新增高亮组，hl[name] = { ... }。
 
 公开色板 ~

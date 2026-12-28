@@ -2,7 +2,7 @@
 -- 像素风盘龙 + 上下「漢」字，60 列。
 -- 提供 snacks.dashboard / dashboard / alpha 用的 header helper。
 -- 图案为 loong 自绘盘龙（原 nvim 配置硬编码版，收编进主题）。
--- 配色交给主题的 SnacksDashboardHeader（默认金），不硬编码颜色。
+-- 配色交给主题的 SnacksDashboardHeader（随当前子主题变化），不硬编码颜色。
 local M = {}
 
 --- 盘龙 ASCII（多行字符串）。

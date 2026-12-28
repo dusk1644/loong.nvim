@@ -9,9 +9,12 @@ end
 ---@param p table loong palette
 ---@return table
 function M.build(p)
+  local emblem = p.ui_emblem or p.red_bright
+  local visual_bg = p.ui_visual or p.gold
+  local terminal_bg = p.ui_terminal or p.cyan
   return {
     normal = {
-      a = bar(p.bg, p.red_bright, true),
+      a = bar(p.bg, emblem, true),
       b = bar(p.fg, p.surface),
       c = bar(p.muted, p.bg_alt),
     },
@@ -21,7 +24,7 @@ function M.build(p)
       c = bar(p.muted, p.bg_alt),
     },
     visual = {
-      a = bar(p.bg, p.gold, true),
+      a = bar(p.bg, visual_bg, true),
       b = bar(p.fg, p.surface),
       c = bar(p.muted, p.bg_alt),
     },
@@ -36,7 +39,7 @@ function M.build(p)
       c = bar(p.muted, p.bg_alt),
     },
     terminal = {
-      a = bar(p.bg, p.cyan, true),
+      a = bar(p.bg, terminal_bg, true),
       b = bar(p.fg, p.surface),
       c = bar(p.muted, p.bg_alt),
     },

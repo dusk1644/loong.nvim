@@ -512,4 +512,138 @@ vim.wait(50)
 t.ok(late_snacks.config.dashboard == nil, "切走配色后，排队中的 retry 不该再写入 loong logo")
 package.loaded["snacks"] = nil
 
+-- 古典子主题（封狼居胥 / 只此青綠 / 昭昭日月，英文别名 han / song / ming）：
+--   1. 默认 theme = "封狼居胥"（零配置与旧默认红金搭配完全一致）
+--   2. 运行时 :Loong theme 与 setup({ theme = ... }) 正确切换框饰、标题、龙印与 lualine
+--   3. 英文别名 han / song / ming 正确归一化到繁体正式名
+--   4. 与 variant（default / blade / paper）及 background=light 正交组合
+--   5. 十二时辰 accent 完全不受子主题影响
+--   6. 非法 theme 拒绝且保留原值；补全包含全部子主题与英文别名
+local themes = require("loong.themes")
+local variants_mod = require("loong.variants")
+cfg.reset()
+require("loong").setup({})
+t.eq(cfg.defaults.theme, "封狼居胥", "默认子主题应为封狼居胥")
+t.eq(cfg.get().theme, "封狼居胥", "零配置生效子主题应为封狼居胥")
+
+local function hex_int(hex)
+  return tonumber(hex:sub(2), 16)
+end
+
+-- 验证「封狼居胥」默认与原红金配色及 lualine 六模式色完全一致
+t.eq(fg("WinSeparator"), hex_int("#5E272C"), "封狼居胥 边框应为暗胭脂")
+t.eq(fg("FloatTitle"), hex_int("#F0C239"), "封狼居胥 标题应为亮缃金")
+t.eq(fg("SnacksDashboardHeader"), hex_int("#F43E06"), "封狼居胥 盘龙应为银朱")
+package.loaded["lualine.themes.loong"] = nil
+package.loaded["lualine.themes.loong-blade"] = nil
+local ll_han = require("lualine.themes.loong")
+t.eq(ll_han.normal.a.bg, "#F43E06", "封狼居胥 lualine normal 应保持银朱")
+t.eq(ll_han.insert.a.bg, "#BCE672", "封狼居胥 lualine insert 应保持松花")
+t.eq(ll_han.visual.a.bg, "#F0C239", "封狼居胥 lualine visual 应保持缃色")
+t.eq(ll_han.replace.a.bg, "#F0432A", "封狼居胥 lualine replace 应保持夕阳红")
+t.eq(ll_han.command.a.bg, "#4C8DAE", "封狼居胥 lualine command 应保持群青")
+t.eq(ll_han.terminal.a.bg, "#12A182", "封狼居胥 lualine terminal 应保持原蓝绿不被误改")
+local ll_han_blade = require("lualine.themes.loong-blade")
+t.eq(ll_han_blade.terminal.a.bg, "#19C29D", "封狼居胥 blade lualine terminal 应保持原亮蓝绿")
+
+-- 切到「只此青綠」
+pcall(cmd.run, "theme 只此青綠")
+t.eq(cfg.get().theme, "只此青綠", ":Loong theme 只此青綠 应切换配置")
+t.eq(fg("WinSeparator"), hex_int("#1A4E43"), "只此青綠 边框应为暗青绿")
+t.eq(fg("FloatBorder"), hex_int("#1A4E43"), "只此青綠 浮窗边框应为暗青绿")
+t.eq(fg("FloatTitle"), hex_int("#BCE672"), "只此青綠 标题应为松花青绿")
+t.eq(fg("CursorLineNr"), hex_int("#BCE672"), "只此青綠 当前行号应为松花青绿")
+t.eq(fg("SnacksDashboardHeader"), hex_int("#12A182"), "只此青綠 盘龙应为石绿")
+package.loaded["lualine.themes.loong"] = nil
+local ll_song = require("lualine.themes.loong")
+t.eq(ll_song.normal.a.bg, "#12A182", "只此青綠 lualine normal 印章应为石绿")
+t.ok(ll_song.terminal.a.bg ~= ll_song.normal.a.bg, "只此青綠 lualine terminal 不应与 normal 撞色")
+
+-- 切到「昭昭日月」：黄暗红亮
+pcall(cmd.run, "theme 昭昭日月")
+t.eq(cfg.get().theme, "昭昭日月", ":Loong theme 昭昭日月 应切换配置")
+t.eq(fg("WinSeparator"), hex_int("#5C4B22"), "昭昭日月 边框应为暗明黄")
+t.eq(fg("FloatBorder"), hex_int("#5C4B22"), "昭昭日月 浮窗边框应为暗明黄")
+t.eq(fg("FloatTitle"), hex_int("#FF4C00"), "昭昭日月 标题应为亮朱红")
+t.eq(fg("CursorLineNr"), hex_int("#FF4C00"), "昭昭日月 当前行号应为亮朱红")
+t.eq(fg("SnacksDashboardHeader"), hex_int("#EACD76"), "昭昭日月 盘龙应为大明黄")
+package.loaded["lualine.themes.loong"] = nil
+local ll_ming = require("lualine.themes.loong")
+t.eq(ll_ming.normal.a.bg, "#EACD76", "昭昭日月 lualine normal 印章应为大明黄")
+t.eq(ll_ming.visual.a.bg, "#B06A80", "昭昭日月 lualine visual 应为绛紫，与大明黄 Normal 和夕阳红 Replace 区分")
+
+-- 英文别名（han / song / ming）自动归一化到繁体正式名
+pcall(cmd.run, "theme song")
+t.eq(cfg.get().theme, "只此青綠", ":Loong theme song 应归一化为只此青綠")
+require("loong").setup({ theme = "ming" })
+t.eq(cfg.get().theme, "昭昭日月", "setup({ theme = 'ming' }) 应归一化为昭昭日月")
+require("loong").setup({ theme = "han" })
+t.eq(cfg.get().theme, "封狼居胥", "setup({ theme = 'han' }) 应归一化为封狼居胥")
+
+-- 正交性：在「只此青綠」下切 paper、在「昭昭日月」下切 blade，仍保持各自子主题
+require("loong").setup({ theme = "只此青綠", variant = "paper" })
+vim.wait(200, function()
+  return vim.o.background == "light"
+end, 20)
+t.eq(vim.g.colors_name, "loong-paper", "只此青綠 + paper 应加载 loong-paper")
+t.eq(fg("WinSeparator"), hex_int("#4A8575"), "只此青綠 + paper 边框应为青瓷")
+t.eq(fg("FloatTitle"), hex_int("#255B34"), "只此青綠 + paper 标题应为深松花青")
+t.eq(fg("SnacksDashboardHeader"), hex_int("#13705E"), "只此青綠 + paper 盘龙应为深石绿")
+
+require("loong").setup({ theme = "昭昭日月", variant = "blade" })
+vim.wait(200, function()
+  return vim.o.background == "dark"
+end, 20)
+t.eq(vim.g.colors_name, "loong-blade", "昭昭日月 + blade 应加载 loong-blade")
+t.eq(fg("WinSeparator"), hex_int("#D4AC42"), "昭昭日月 + blade 边框应为高对比明黄")
+t.eq(fg("FloatTitle"), hex_int("#FF5C1A"), "昭昭日月 + blade 标题应为亮朱红")
+
+-- 十二时辰 accent 不受子主题影响：三个子主题在同一变体下 12 个时辰色完全一致
+for _, vname in ipairs({ "default", "blade", "paper" }) do
+  local p_han = variants_mod.resolve(vname, "封狼居胥")
+  for _, tname in ipairs({ "只此青綠", "昭昭日月" }) do
+    local p_other = variants_mod.resolve(vname, tname)
+    for i = 0, 11 do
+      local key = variants_mod.accent_key("shichen", i)
+      t.eq(
+        p_other[key],
+        p_han[key],
+        ("%s/%s 时辰 %d (%s) 不应受子主题影响"):format(vname, tname, i, key)
+      )
+    end
+  end
+end
+
+-- on_colors 向后兼容：封狼居胥下改 c.gold 仍透传到 FloatTitle；任意子主题直接改 c.ui_primary 生效
+require("loong").setup({
+  theme = "封狼居胥",
+  variant = "default",
+  on_colors = function(c)
+    c.gold = "#AABBCC"
+  end,
+})
+t.eq(fg("FloatTitle"), hex_int("#AABBCC"), "封狼居胥下 on_colors 改 c.gold 仍应同步到 FloatTitle")
+require("loong").setup({
+  theme = "只此青綠",
+  on_colors = function(c)
+    c.ui_primary = "#CCDDEE"
+  end,
+})
+t.eq(fg("FloatTitle"), hex_int("#CCDDEE"), "on_colors 直接改 c.ui_primary 应生效")
+require("loong").setup({ on_colors = false })
+
+-- 非法 theme 应警告忽略并保留当前合法值；命令补全支持繁体正式名与英文别名
+t.eq(cfg.get().theme, "只此青綠", "前置：当前子主题为只此青綠")
+require("loong").setup({ theme = "bogus_dynasty" })
+t.eq(cfg.get().theme, "只此青綠", "非法 theme 不应覆盖已有合法值只此青綠")
+local theme_comp = cmd.complete("", "theme ")
+for _, name in ipairs(themes.ORDER) do
+  t.ok(vim.tbl_contains(theme_comp, name), ":Loong theme 补全应包含 " .. name)
+end
+for alias in pairs(themes.ALIASES) do
+  t.ok(vim.tbl_contains(theme_comp, alias), ":Loong theme 空补全应包含英文别名 " .. alias)
+end
+t.ok(vim.tbl_contains(cmd.complete("", "theme s"), "song"), ":Loong theme s 补全应包含 song")
+require("loong").setup({ theme = "封狼居胥", variant = "default" })
+
 t.done("tests/load.lua")
