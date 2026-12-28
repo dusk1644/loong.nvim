@@ -271,7 +271,8 @@ require("loong").setup({
     variables = {},
   },
   seal = true,                -- seal-style mode segment; false = classic NORMAL/INSERT
-  clock = true,               -- Chinese hour (时辰) in lualine_z
+  clock = true,               -- Chinese hour (时辰) in lualine_z / native statusline
+  flag = "arrow",             -- statusline flag shape: "arrow" (/) | "round" (/) | "slant" (/) | "none"
   logo = true,                -- coiled-dragon default header for snacks.dashboard
   offset = 8,                 -- UTC hour offset shared by clock and shichen accent
   terminal_colors = true,     -- populate terminal_color_0..15
@@ -280,7 +281,8 @@ require("loong").setup({
   pane_frame = true,          -- frame around the focused pane (native floats)
   pane_frame_mode = "flash",  -- "flash" (light up ~2s on focus, default) | "always" | "off"
   pane_frame_edges = "screen", -- "screen": draw at screen edges too (default, complete frame) | "shared": real window seams only
-  frame_corner = "meander",   -- pane frame corners: "meander" (╔╗╚╝) | "square" (┌┐└┘) | "round" (╭╮╰╯)
+  card_frame = true,          -- titled 4-sided card border for sidebars (NvimTree, neo-tree, or custom via loong.card_frame.register)
+  frame_corner = "meander",   -- pane/card frame corners: "meander" (╔╗╚╝) | "square" (┌┐└┘) | "round" (╭╮╰╯)
   accent = "shichen",         -- accent source: shichen (follow Chinese hour, default) | cinnabar (fixed)
   theme = "封狼居胥",          -- sub-theme: "封狼居胥" (han) | "只此青綠" (song) | "昭昭日月" (ming)
   variant = "default",        -- "default" | "blade" | "paper"
@@ -387,6 +389,8 @@ Runtime tweaks, no restart needed:
 :Loong pane_frame                       toggle the focused-pane frame
 :Loong pane_frame_mode flash|always|off  how long the frame stays
 :Loong pane_frame_edges screen|shared   draw the frame at screen edges?
+:Loong card_frame                       toggle titled card borders on sidebars
+:Loong flag arrow|round|slant|none      statusline flag shape
 :Loong italic_comments                  toggle italic comments
 :Loong bold_keywords                    toggle bold keywords
 :Loong seal                             toggle the seal-style mode segment

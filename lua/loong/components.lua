@@ -33,6 +33,8 @@ local function reapply_standalone()
   local opts = bound_opts or require("loong.config").get()
   require("loong.borders").apply(opts, nil)
   require("loong.winsep").set_hl(nil)
+  require("loong.statusline").set_hl(nil)
+  require("loong.card_frame").set_hl(nil)
 end
 
 --- 纯组件模式下监听 ColorSchemePre / ColorScheme：
@@ -91,6 +93,8 @@ function M.refresh_accent(palette, opts)
   bound_opts = opts or bound_opts
   require("loong.borders").set_active(palette, bound_opts)
   require("loong.winsep").set_hl(palette)
+  require("loong.statusline").refresh_accent(palette)
+  require("loong.card_frame").refresh_accent(palette)
 end
 
 --- 应用组件层。
@@ -105,6 +109,8 @@ function M.apply(opts, palette)
 
   require("loong.borders").apply(opts, palette)
   require("loong.winsep").setup(opts, palette)
+  require("loong.statusline").apply(opts, palette)
+  require("loong.card_frame").apply(opts, palette)
 
   if palette == nil then
     watch_standalone_colorscheme()
@@ -129,6 +135,8 @@ function M.teardown()
   bound_palette = nil
   bound_opts = nil
   unwatch_standalone_colorscheme()
+  pcall(require("loong.card_frame").teardown)
+  pcall(require("loong.statusline").teardown)
   pcall(require("loong.winsep").teardown)
   pcall(require("loong.borders").restore)
   pcall(require("loong.logo").teardown)

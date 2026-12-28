@@ -256,6 +256,7 @@ require("loong").setup({
   },
   seal = true,                -- 印章式 mode 段；false 回经典 NORMAL/INSERT
   clock = true,               -- 状态栏中国时辰段
+  flag = "arrow",             -- 状态栏旗帜形状："arrow"(/) | "round"(/) | "slant"(/) | "none"
   logo = true,                -- snacks.dashboard 玄龙默认 header
   offset = 8,                 -- 时辰与时辰点缀色共用的时区偏移（小时，默认 UTC+8）
   terminal_colors = true,     -- 写入 terminal_color_0..15
@@ -264,7 +265,8 @@ require("loong").setup({
   pane_frame = true,          -- 给聚焦 pane 画一圈框（原生浮窗实现）
   pane_frame_mode = "flash",  -- "flash" 焦点换过去亮约两秒后收（默认）| "always" 一直开 | "off" 不画
   pane_frame_edges = "screen", -- "screen" 贴屏幕边也画（默认，框完整）| "shared" 只画窗间分隔线
-  frame_corner = "meander",   -- pane 框四角：meander（╔╗╚╝）| square（┌┐└┘）| round（╭╮╰╯）
+  card_frame = true,          -- 侧栏（NvimTree / neo-tree / 自定义注册侧栏）带标题四边卡片框
+  frame_corner = "meander",   -- pane / 卡片框四角：meander（╔╗╚╝）| square（┌┐└┘）| round（╭╮╰╯）
   accent = "shichen",         -- 点缀色来源：shichen（随时辰，默认）| cinnabar（固定银朱）
   theme = "封狼居胥",          -- 子主题："封狼居胥"（默认）| "只此青綠" | "昭昭日月"
   variant = "default",        -- "default" | "blade" | "paper"
@@ -367,6 +369,8 @@ nvim --headless --clean --cmd "set rtp+=." \
 :Loong pane_frame                       翻转聚焦 pane 矩形框
 :Loong pane_frame_mode flash|always|off 框亮多久
 :Loong pane_frame_edges screen|shared    框是否贴屏幕边缘
+:Loong card_frame                       翻转侧栏带标题卡片边框
+:Loong flag arrow|round|slant|none      状态栏旗帜形状
 :Loong italic_comments                  翻转斜体注释
 :Loong bold_keywords                    翻转关键字加粗
 :Loong seal                             翻转印章式 mode 段

@@ -13,6 +13,7 @@ local WINBORDER_VALUES = vim.list_extend(vim.deepcopy(cfg.WINBORDERS), { "false"
 local FRAME_CORNER_VALUES = cfg.FRAME_CORNERS
 local FRAME_MODE_VALUES = cfg.FRAME_MODES
 local FRAME_EDGES_VALUES = cfg.FRAME_EDGES
+local FLAG_VALUES = cfg.FLAGS
 local ACCENT_VALUES = cfg.ACCENTS
 
 --- 变体名从 definitions 读取，新增变体无需改命令。
@@ -183,6 +184,21 @@ local handlers = {
     apply_scoped("components", "pane_frame_edges", arg)
   end,
 
+  flag = function(arg)
+    if not vim.tbl_contains(FLAG_VALUES, arg) then
+      vim.notify("loong: flag 取值 " .. table.concat(FLAG_VALUES, " | "), vim.log.levels.WARN)
+      return
+    end
+    cfg.set("flag", arg)
+    apply_scoped("components", "flag", arg)
+  end,
+
+  card_frame = function()
+    local on = not (cfg.get().card_frame ~= false)
+    cfg.set("card_frame", on)
+    apply_scoped("components", "card_frame", on)
+  end,
+
   transparent = function()
     toggle("transparent", "transparent", "colorscheme")
   end,
@@ -279,8 +295,8 @@ local handlers = {
     local lines = { "# loong config" }
     for _, k in ipairs({
       "mode", "theme", "variant", "accent", "offset", "border", "winborder", "transparent", "dim_inactive",
-      "active_border", "pane_frame", "pane_frame_mode", "pane_frame_edges", "frame_corner",
-      "italic_comments", "bold_keywords", "seal", "clock", "logo", "terminal_colors",
+      "active_border", "pane_frame", "pane_frame_mode", "pane_frame_edges", "card_frame", "frame_corner",
+      "italic_comments", "bold_keywords", "seal", "clock", "flag", "logo", "terminal_colors",
     }) do
       lines[#lines + 1] = ("%s = %s"):format(k, tostring(c[k]))
     end
@@ -341,6 +357,9 @@ function M.complete(_, arg)
   end
   if sub == "pane_frame_edges" then
     return complete_list(FRAME_EDGES_VALUES, val or "")
+  end
+  if sub == "flag" then
+    return complete_list(FLAG_VALUES, val or "")
   end
   return {}
 end

@@ -7,6 +7,7 @@ M.WINBORDERS = { "none", "single", "double", "rounded", "solid", "shadow" }
 M.FRAME_CORNERS = { "round", "square", "meander" }
 M.FRAME_MODES = { "off", "always", "flash" }
 M.FRAME_EDGES = { "screen", "shared" }
+M.FLAGS = { "arrow", "round", "slant", "none" }
 M.ACCENTS = { "shichen", "cinnabar" }
 
 M.defaults = {
@@ -29,6 +30,7 @@ M.defaults = {
   -- 光看 lualine_a 分不出「默认」和「用户想关」，所以单列一个开关）。
   seal = true,
   clock = true, -- lualine 右侧中国时辰段
+  flag = "arrow", -- 状态栏旗帜形状：arrow (/) | round (/) | slant (/) | none
   logo = true, -- snacks.dashboard 玄龙默认 header
   offset = 8, -- 时辰与时辰点缀色共用的时区偏移（小时，默认 UTC+8 中国时间）
   terminal_colors = true,
@@ -37,6 +39,7 @@ M.defaults = {
   pane_frame = true, -- 沿聚焦 pane 画框（原生浮窗实现）
   pane_frame_mode = "flash", -- 显示模式：flash（亮约 2 秒后收，默认）| always（一直开）| off（不画）
   pane_frame_edges = "screen", -- "screen"（贴屏幕边也画，默认，保证框可见）| "shared"（只画窗间分隔线）
+  card_frame = true, -- 侧栏（如 NvimTree / neo-tree / 自定义注册侧栏）带标题四边卡片边框
   frame_corner = "meander", -- 四角：meander（╔╗╚╝，默认）| square（┌┐└┘）| round（╭╮╰╯）
   accent = "shichen", -- 点缀色来源：shichen（随时辰，默认）| cinnabar（固定银朱）
   theme = "封狼居胥", -- 子主题：封狼居胥 | 只此青綠 | 昭昭日月
@@ -49,6 +52,7 @@ local ENUM_VALIDATORS = {
   frame_corner = M.FRAME_CORNERS,
   pane_frame_mode = M.FRAME_MODES,
   pane_frame_edges = M.FRAME_EDGES,
+  flag = M.FLAGS,
   accent = M.ACCENTS,
 }
 
