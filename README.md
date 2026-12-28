@@ -222,7 +222,7 @@ lazy.nvim:
 
 ```lua
 {
-  "pyman666/loong.nvim",
+  "dusk1644/loong.nvim",
   priority = 1000,
   lazy = false,
   config = function()
@@ -410,4 +410,4 @@ end
 
 ## License
 
-[MIT](./LICENSE) © pyman666
+[MIT](./LICENSE) © dusk1644

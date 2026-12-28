@@ -44,7 +44,7 @@ loong（龙）是一个黑底、中国古典红的 Neovim 主题。
 
 lazy.nvim： >lua
     {
-      "pyman666/loong.nvim",
+      "dusk1644/loong.nvim",
       priority = 1000,
       lazy = false,
       config = function()
