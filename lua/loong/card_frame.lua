@@ -35,6 +35,7 @@ local state = {
   corner = "meander",
   palette = nil,
   creating = false,
+  scheduled = false,
   mine = {}, -- 浮窗 winid -> true
   tab_frames = {}, -- tabpage -> { [target_win] = { bufs = {4}, wins = {up,down,left,right}, ns = integer } }
   saved_fillchars = {}, -- winid -> 原局部 fillchars
@@ -75,8 +76,10 @@ local function encode_fillchars(map)
   return table.concat(out, ",")
 end
 
---- 窗口级隐藏竖向分割线（不改全局 vim.go.fillchars）。
-local function hide_vert_sep(win)
+--- 窗口级隐藏分割线（不改全局 vim.go.fillchars）。
+---@param win integer
+---@param hide_horiz? boolean
+local function hide_vert_sep(win, hide_horiz)
   if not vim.api.nvim_win_is_valid(win) then
     return
   end
@@ -89,6 +92,11 @@ local function hide_vert_sep(win)
   map.vertleft = " "
   map.vertright = " "
   map.verthoriz = " "
+  if hide_horiz then
+    map.horiz = " "
+    map.horizup = " "
+    map.horizdown = " "
+  end
   local encoded = encode_fillchars(map)
   if vim.api.nvim_get_option_value("fillchars", { win = win }) ~= encoded then
     pcall(vim.api.nvim_set_option_value, "fillchars", encoded, { win = win })
@@ -365,6 +373,17 @@ local function draw_card_frame(tab, target_win, spec, focused)
   state.creating = false
 end
 
+local function schedule_update()
+  if state.scheduled then
+    return
+  end
+  state.scheduled = true
+  vim.schedule(function()
+    state.scheduled = false
+    M.update()
+  end)
+end
+
 --- 注册一个需要绘制带标题四边卡片框的侧栏 filetype。
 ---@param ft string
 ---@param spec { title: string, icon?: string, icon_unicode?: string, title_hl?: string, reserve_left_gutter?: boolean }
@@ -374,7 +393,7 @@ function M.register(ft, spec)
   end
   specs[ft] = vim.deepcopy(spec)
   if state.active and state.enabled then
-    vim.schedule(M.update)
+    schedule_update()
   end
 end
 
@@ -383,7 +402,7 @@ end
 function M.unregister(ft)
   specs[ft] = nil
   if state.active and state.enabled then
-    vim.schedule(M.update)
+    schedule_update()
   end
 end
 
@@ -452,14 +471,35 @@ function M.update()
     end
   end
 
-  -- 隐藏侧栏自身右侧以及紧邻侧栏左侧的竖向分割线，让卡片之间形成清爽留白。
+  -- 隐藏侧栏自身右侧以及紧邻侧栏左侧的竖向分割线；同列上下叠放或紧贴底部留白画布时同时隐藏横向分割线。
   local want_hidden_sep = {}
+  local want_hidden_horiz = {}
+  local has_bottom_spacer = false
+  for _, info in ipairs(real_wins) do
+    local b = vim.api.nvim_win_get_buf(info.win)
+    if vim.api.nvim_buf_is_valid(b) and vim.bo[b].filetype == "avim-spacer" then
+      local kind = vim.b[b].avim_spacer_kind
+      if kind == "bottom" or (kind == nil and info.row > 0) then
+        has_bottom_spacer = true
+      end
+    end
+  end
   for _, info in ipairs(real_wins) do
     if sidebar_wins[info.win] then
       want_hidden_sep[info.win] = true
+      if has_bottom_spacer then
+        want_hidden_horiz[info.win] = true
+      end
       for _, other in ipairs(real_wins) do
-        if other.win ~= info.win and (other.col + other.w == info.col - 1) then
-          want_hidden_sep[other.win] = true
+        if other.win ~= info.win then
+          if other.col + other.w == info.col - 1 then
+            want_hidden_sep[other.win] = true
+            if has_bottom_spacer then
+              want_hidden_horiz[other.win] = true
+            end
+          elseif sidebar_wins[other.win] and other.col == info.col and other.row > info.row then
+            want_hidden_horiz[info.win] = true
+          end
         end
       end
     end
@@ -471,7 +511,7 @@ function M.update()
     end
   end
   for w in pairs(want_hidden_sep) do
-    hide_vert_sep(w)
+    hide_vert_sep(w, want_hidden_horiz[w] == true)
   end
 
   local want_gutter = {}
@@ -554,15 +594,16 @@ function M.apply(opts, palette)
             return
           end
         end
-        vim.schedule(M.update)
+        schedule_update()
       end,
     }
   )
-  vim.schedule(M.update)
+  schedule_update()
 end
 
 function M.teardown()
   state.active = false
+  state.scheduled = false
   state.palette = nil
   pcall(vim.api.nvim_del_augroup_by_name, GROUP)
   clear_all()

@@ -42,8 +42,20 @@ local state = {
   corner = "meander",
   mine = {}, -- 自己开的浮窗 id：用来忽略自己引发的 WinClosed / WinNew
   creating = false, -- 正在开/收边框浮窗
+  scheduled = false,
   last_pane = nil, -- 上一次聚焦的真实 pane winid（flash 只在从其他 pane 切过来时触发）
 }
+
+local function schedule_update()
+  if state.scheduled then
+    return
+  end
+  state.scheduled = true
+  vim.schedule(function()
+    state.scheduled = false
+    M.update()
+  end)
+end
 
 local function current_real_win()
   local w = vim.api.nvim_get_current_win()
@@ -578,6 +590,7 @@ end
 --- 色板把框画回来。
 function M.teardown()
   state.enabled = false
+  state.scheduled = false
   state.palette = nil
   pcall(vim.api.nvim_del_augroup_by_name, "LoongPaneFrame")
   M.clear_all()
@@ -666,16 +679,12 @@ function M.setup(opts, palette)
           elseif state.creating then
             return
           end
-          vim.schedule(function()
-            M.update()
-          end)
+          schedule_update()
         end,
       }
     )
     if state.mode == "always" then
-      vim.schedule(function()
-        M.update()
-      end)
+      schedule_update()
     elseif prev_mode == "always" then
       -- 从 always 切回 flash：立刻收掉常驻框与占位 winbar，恢复干净的按需闪现状态。
       M.clear_all()
@@ -683,9 +692,7 @@ function M.setup(opts, palette)
       -- flash 亮框期间改四角或边缘模式：若当前已有亮着的框，立即按新样式同步重绘。
       local tab = vim.api.nvim_get_current_tabpage()
       if state.frames[tab] then
-        vim.schedule(function()
-          M.update()
-        end)
+        schedule_update()
       end
     end
   else
