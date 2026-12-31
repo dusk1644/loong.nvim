@@ -1,6 +1,7 @@
 -- loong.nvim 高亮组
 -- 结构：base（编辑器/语法/诊断） + links（treesitter / LSP） + plugins（常用插件）
 local base_palette = require("loong.palette")
+local util = require("loong.util")
 
 local M = {}
 
@@ -16,16 +17,36 @@ end
 function M.apply(opts, palette)
   opts = opts or {}
   local p = palette or base_palette
-  -- 子主题 UI 角色（若调用方传入精简自定义色板则安全回退到基础语义色）
+  -- 子主题 UI 与语法角色（若调用方传入精简自定义色板则安全回退到基础语义色）
   local ui_primary = p.ui_primary or p.gold
   local ui_secondary = p.ui_secondary or p.gold_soft
   local ui_emblem = p.ui_emblem or p.red_bright
   local ui_heading1 = p.ui_heading1 or p.red_deep
   local ui_scope = p.ui_scope or p.cyan
+  local syn_function = p.syn_function or p.gold
+  local syn_keyword = p.syn_keyword or p.purple
+  local syn_type = p.syn_type or p.blue
+  local syn_string = p.syn_string or p.green
+  local syn_operator = p.syn_operator or p.rose
+  local syn_special = p.syn_special or p.gold_soft
+  local syn_constant = p.syn_constant or p.amber
 
   local bg = opts.transparent and "NONE" or p.bg
-  -- transparent 模式下非活动窗也保持透明，避免分屏出现一半透明一半实底。
+  -- transparent 模式下非活动窗与侧栏也保持透明，避免分屏出现一半透明一半实底。
   local nc_bg = (not opts.transparent and opts.dim_inactive) and p.gutter or bg
+  -- 侧栏与次级面板使用 bg_alt（比主画布抬升一档），目录项使用 surface，搜索框使用 surface2，活动标签使用 dousha 色块
+  local sb_bg = opts.transparent and "NONE" or p.bg_alt
+  local sb_nc_bg = opts.transparent and "NONE" or p.bg_alt
+  local dir_bg = opts.transparent and "NONE" or p.surface
+  local input_bg = opts.transparent and "NONE" or p.surface2
+  local tab_fill_bg = opts.transparent and "NONE" or p.gutter
+  local tab_sel_bg = opts.transparent and "NONE" or p.dousha
+  local md_h1_bg = opts.transparent and "NONE" or util.blend(ui_heading1, p.bg, 0.14)
+  local md_h2_bg = opts.transparent and "NONE" or util.blend(ui_primary, p.bg, 0.12)
+  local md_h3_bg = opts.transparent and "NONE" or util.blend(syn_string, p.bg, 0.12)
+  local md_h4_bg = opts.transparent and "NONE" or util.blend(syn_type, p.bg, 0.11)
+  local md_h5_bg = opts.transparent and "NONE" or util.blend(syn_keyword, p.bg, 0.11)
+  local md_h6_bg = opts.transparent and "NONE" or util.blend(p.muted, p.bg, 0.10)
 
   -- styles{} 优先级高于旧的 italic_comments / bold_keywords；
   -- 旧键保留兼容，只有新表里显式给了同名字段才覆盖。
@@ -43,8 +64,8 @@ function M.apply(opts, palette)
     comment.italic = true
   end
 
-  -- 关键字用绛紫，把红让给 Error / 点睛
-  local keyword = { fg = p.purple }
+  -- 关键字默认用绛紫（子主题可按气韵覆盖为石绿等），把红让给 Error / 点睛
+  local keyword = { fg = syn_keyword }
   if style("keywords", "bold", opts.bold_keywords == true) then
     keyword.bold = true
   end
@@ -93,13 +114,13 @@ function M.apply(opts, palette)
     WinBar = { fg = p.muted, bg = p.bg_alt },
     WinBarNC = { fg = p.muted2, bg = p.bg_alt },
     TabLine = { fg = p.muted, bg = p.bg_alt },
-    TabLineFill = { bg = p.bg_alt },
-    TabLineSel = { fg = ui_primary, bg = p.surface, bold = true },
+    TabLineFill = { bg = tab_fill_bg },
+    TabLineSel = { fg = ui_primary, bg = tab_sel_bg, bold = true },
 
     Pmenu = { fg = p.fg, bg = p.surface },
     PmenuShadow = { bg = p.gutter },
     FloatShadow = { bg = p.gutter },
-    NormalSB = { bg = p.bg_alt },
+    NormalSB = { fg = p.fg, bg = sb_bg },
     PmenuSel = { fg = p.fg, bg = p.dousha, bold = true },
     PmenuSbar = { bg = p.bg_alt },
     PmenuThumb = { bg = p.border },
@@ -128,7 +149,7 @@ function M.apply(opts, palette)
     Whitespace = { fg = p.muted2 },
     SpecialKey = { fg = p.muted2 },
     Conceal = { fg = p.muted },
-    Directory = { fg = p.blue },
+    Directory = { fg = syn_type },
 
     Title = { fg = ui_primary, bold = true },
     Question = { fg = ui_primary },
@@ -165,37 +186,37 @@ function M.apply(opts, palette)
   ---------------------------------------------------------------
   local syntax = {
     Comment = comment,
-    Constant = { fg = p.amber },
-    String = { fg = p.green },
-    Character = { fg = p.green },
-    Number = { fg = p.amber },
-    Boolean = { fg = p.amber },
-    Float = { fg = p.amber },
+    Constant = { fg = syn_constant },
+    String = { fg = syn_string },
+    Character = { fg = syn_string },
+    Number = { fg = syn_constant },
+    Boolean = { fg = syn_constant },
+    Float = { fg = syn_constant },
     Identifier = { fg = p.fg, bold = variable_style or nil, italic = variable_italic or nil },
-    Function = { fg = p.gold, bold = function_style or nil, italic = function_italic or nil },
-    Statement = { fg = p.purple },
-    Conditional = { fg = p.purple },
-    Repeat = { fg = p.purple },
-    Label = { fg = p.purple },
-    Operator = { fg = p.rose },
+    Function = { fg = syn_function, bold = function_style or nil, italic = function_italic or nil },
+    Statement = { fg = syn_keyword },
+    Conditional = { fg = syn_keyword },
+    Repeat = { fg = syn_keyword },
+    Label = { fg = syn_keyword },
+    Operator = { fg = syn_operator },
     Keyword = keyword,
-    Exception = { fg = p.purple },
-    PreProc = { fg = p.purple },
-    Include = { fg = p.purple },
-    Define = { fg = p.purple },
-    Macro = { fg = p.purple },
-    PreCondit = { fg = p.purple },
-    Type = { fg = p.blue },
-    StorageClass = { fg = p.blue },
-    Structure = { fg = p.blue },
-    Typedef = { fg = p.blue },
-    Special = { fg = p.gold_soft },
-    SpecialChar = { fg = p.rose },
-    Tag = { fg = p.blue },
+    Exception = { fg = syn_keyword },
+    PreProc = { fg = syn_keyword },
+    Include = { fg = syn_keyword },
+    Define = { fg = syn_keyword },
+    Macro = { fg = syn_keyword },
+    PreCondit = { fg = syn_keyword },
+    Type = { fg = syn_type },
+    StorageClass = { fg = syn_type },
+    Structure = { fg = syn_type },
+    Typedef = { fg = syn_type },
+    Special = { fg = syn_special },
+    SpecialChar = { fg = syn_operator },
+    Tag = { fg = syn_type },
     Delimiter = { fg = p.fg_cool },
     SpecialComment = comment,
     Debug = { fg = p.ochre },
-    Underlined = { fg = p.blue, underline = true },
+    Underlined = { fg = syn_type, underline = true },
     Ignore = { fg = p.muted },
     Error = { fg = p.red },
     Todo = { fg = p.bg, bg = p.amber, bold = true },
@@ -350,26 +371,26 @@ function M.apply(opts, palette)
     ["@markup.italic"] = "Italic",
     ["@markup.strikethrough"] = { strikethrough = true },
     ["@markup.underline"] = { underline = true },
-    -- 六色标题梯度：h1/h2 跟随子主题，h3 竹青 → h4 群青 → h5 绛紫 → h6 苍
+    -- 六色标题梯度：h1/h2 跟随子主题，h3..h5 跟随当前子主题语法色，h6 苍
     ["@markup.heading"] = { fg = ui_primary, bold = true },
     ["@markup.heading.1"] = { fg = ui_heading1, bold = true },
     ["@markup.heading.2"] = { fg = ui_primary, bold = true },
-    ["@markup.heading.3"] = { fg = p.green, bold = true },
-    ["@markup.heading.4"] = { fg = p.blue, bold = true },
-    ["@markup.heading.5"] = { fg = p.purple, bold = true },
+    ["@markup.heading.3"] = { fg = syn_string, bold = true },
+    ["@markup.heading.4"] = { fg = syn_type, bold = true },
+    ["@markup.heading.5"] = { fg = syn_keyword, bold = true },
     ["@markup.heading.6"] = { fg = p.muted, bold = true },
     ["@markup.quote"] = { fg = p.muted, italic = true },
     ["@markup.math"] = { fg = ui_secondary },
-    ["@markup.link"] = { fg = p.blue, underline = true },
+    ["@markup.link"] = { fg = syn_type, underline = true },
     ["@markup.link.label"] = { fg = ui_secondary },
     ["@markup.link.url"] = { fg = p.blue_deep, underline = true },
-    ["@markup.raw"] = { fg = ui_secondary },
+    ["@markup.raw"] = { fg = ui_secondary, bg = p.surface },
     ["@markup.raw.block"] = { fg = p.fg },
     ["@markup.list"] = { fg = ui_primary },
     ["@markup.list.checked"] = { fg = p.green_bright },
     ["@markup.list.unchecked"] = { fg = p.muted },
-    ["@markup.environment"] = { fg = p.purple },
-    ["@markup.environment.name"] = { fg = p.blue },
+    ["@markup.environment"] = { fg = syn_keyword },
+    ["@markup.environment.name"] = { fg = syn_type },
     ["@text"] = "Normal",
     ["@text.literal"] = { fg = ui_secondary },
     ["@text.reference"] = { fg = p.blue },
@@ -418,19 +439,29 @@ function M.apply(opts, palette)
     SnacksDashboardSel = { fg = ui_primary, bg = p.dousha },
     SnacksDim = { fg = p.muted2 },
 
-    -- snacks picker 的窗口壳（主画布随 transparent，弹层保持 surface）
-    SnacksPicker = { fg = p.fg, bg = bg },
+    -- snacks picker / explorer 窗口壳（搜索框置于顶部使用 surface2，列表用 bg_alt，文件夹整行用 surface 与文件区分背景）
+    SnacksPicker = { fg = p.fg, bg = sb_bg },
     SnacksPickerBox = { fg = p.fg, bg = p.surface },
     SnacksPickerBorder = { fg = p.border, bg = p.surface },
     SnacksPickerTitle = { fg = ui_primary, bg = p.surface, bold = true },
-    SnacksPickerInput = { fg = p.fg, bg = p.bg_alt },
-    SnacksPickerInputBorder = { fg = p.border, bg = p.bg_alt },
+    SnacksPickerInput = { fg = p.fg, bg = input_bg },
+    SnacksPickerInputBorder = { fg = p.border, bg = sb_bg },
+    SnacksPickerInputTitle = { fg = ui_primary, bg = input_bg, bold = true },
+    SnacksPickerInputSearch = { fg = ui_secondary, bg = input_bg, bold = true },
+    SnacksPickerTotals = { fg = p.muted, bg = input_bg },
+    SnacksPickerSpinner = { fg = ui_primary, bg = input_bg },
+    SnacksPickerList = { fg = p.fg, bg = sb_bg },
+    SnacksPickerListBorder = { fg = p.border, bg = sb_bg },
+    SnacksPickerListTitle = { fg = ui_primary, bg = sb_bg, bold = true },
     SnacksPickerListCursorLine = { bg = p.dousha },
+    SnacksPickerTree = { fg = p.border },
     SnacksPickerMatch = { fg = ui_secondary, bold = true },
+    SnacksPickerDirectory = { fg = ui_secondary, bold = true },
     SnacksPickerDir = { fg = p.muted },
     SnacksPickerFile = { fg = p.fg },
     SnacksPickerIcon = { fg = ui_primary },
-    SnacksPickerPrompt = { fg = ui_primary },
+    SnacksPickerIconDirectory = { fg = ui_primary },
+    SnacksPickerPrompt = { fg = ui_primary, bg = input_bg, bold = true },
     SnacksPickerSearch = { fg = p.bg, bg = p.amber },
 
     -- snacks notifier（LazyVim 的 vim.notify 走它；nvim-notify 的 Notify* 在这套配置下不生效）
@@ -442,15 +473,18 @@ function M.apply(opts, palette)
     SnacksNotifierHistoryTitle = { fg = ui_primary, bold = true },
     SnacksNotifierHistoryDateTime = { fg = p.muted },
 
-    -- which-key
-    WhichKey = { fg = ui_primary },
-    WhichKeyGroup = { fg = p.purple },
-    WhichKeyDesc = { fg = p.fg },
-    WhichKeySeparator = { fg = p.muted2 },
-    WhichKeyFloat = { bg = p.surface },
+    -- which-key（同时覆盖 v2 WhichKeyFloat 与 v3 WhichKeyNormal，消除色块与边框黑缝）
+    WhichKey = { fg = ui_primary, bg = p.surface, bold = true },
+    WhichKeyNormal = { fg = p.fg, bg = p.surface },
+    WhichKeyGroup = { fg = p.purple, bg = p.surface },
+    WhichKeyDesc = { fg = p.fg, bg = p.surface },
+    WhichKeySeparator = { fg = p.muted2, bg = p.surface },
+    WhichKeyFloat = { fg = p.fg, bg = p.surface },
     WhichKeyBorder = { fg = p.border, bg = p.surface },
-    WhichKeyValue = { fg = p.muted },
+    WhichKeyValue = { fg = p.muted, bg = p.surface },
     WhichKeyTitle = { fg = ui_primary, bg = p.surface, bold = true },
+    WhichKeyFooter = { fg = p.muted, bg = p.surface },
+    WhichKeyIcon = { bg = p.surface },
 
     -- lazy.nvim
     LazyNormal = { fg = p.fg, bg = bg },
@@ -468,43 +502,67 @@ function M.apply(opts, palette)
     LazyUrl = { fg = p.blue, underline = true },
     LazyLocal = { fg = p.amber },
 
-    -- bufferline
-    BufferLineFill = { bg = p.bg_alt },
-    BufferLineBackground = { fg = p.muted, bg = p.bg_alt },
-    BufferLineBuffer = { fg = p.muted, bg = p.bg_alt },
+    -- bufferline（Chrome 式满涂色块标签条：凹槽底色 gutter -> 非活动卡 bg_alt -> 可见卡 surface -> 活动卡满涂 dousha 色块）
+    BufferLineFill = { bg = tab_fill_bg },
+    BufferLineBackground = { fg = p.muted, bg = sb_bg },
+    BufferLineBuffer = { fg = p.muted, bg = sb_bg },
     BufferLineBufferVisible = { fg = p.fg, bg = p.surface },
-    BufferLineBufferSelected = { fg = ui_primary, bg = p.bg, bold = true },
-    BufferLineModified = { fg = p.amber, bg = p.bg_alt },
-    BufferLineModifiedSelected = { fg = p.amber, bg = p.bg },
+    BufferLineBufferSelected = { fg = ui_primary, bg = tab_sel_bg, bold = true },
+    BufferLineModified = { fg = p.amber, bg = sb_bg },
+    BufferLineModifiedSelected = { fg = p.amber, bg = tab_sel_bg },
     BufferLineModifiedVisible = { fg = p.amber, bg = p.surface },
-    BufferLineIndicatorSelected = { fg = ui_primary, bg = p.bg },
+    BufferLineIndicatorSelected = { fg = ui_primary, bg = tab_sel_bg },
     BufferLineIndicatorVisible = { fg = p.border, bg = p.surface },
-    BufferLineSeparator = { fg = p.bg_alt, bg = p.bg_alt },
-    BufferLineSeparatorSelected = { fg = p.bg, bg = p.bg },
-    BufferLineSeparatorVisible = { fg = p.surface, bg = p.surface },
-    BufferLineCloseButton = { fg = p.muted, bg = p.bg_alt },
-    BufferLineCloseButtonSelected = { fg = p.fg, bg = p.bg },
+    BufferLineSeparator = { fg = tab_fill_bg, bg = sb_bg },
+    BufferLineSeparatorSelected = { fg = tab_fill_bg, bg = tab_sel_bg },
+    BufferLineSeparatorVisible = { fg = tab_fill_bg, bg = p.surface },
+    BufferLineCloseButton = { fg = p.muted, bg = sb_bg },
+    BufferLineCloseButtonSelected = { fg = p.fg, bg = tab_sel_bg },
     BufferLineCloseButtonVisible = { fg = p.muted, bg = p.surface },
-    BufferLineTab = { fg = p.muted, bg = p.bg_alt },
-    BufferLineTabSelected = { fg = ui_primary, bg = p.surface },
-    BufferLineTabClose = { fg = p.muted, bg = p.bg_alt },
-    BufferLineTabSeparator = { fg = p.bg_alt, bg = p.bg_alt },
+    BufferLineTab = { fg = p.muted, bg = sb_bg },
+    BufferLineTabSelected = { fg = p.bg, bg = ui_primary, bold = true },
+    BufferLineTabClose = { fg = p.muted, bg = sb_bg },
+    BufferLineTabSeparator = { fg = tab_fill_bg, bg = sb_bg },
+    BufferLineTabSeparatorSelected = { fg = tab_fill_bg, bg = ui_primary },
     BufferLinePick = { fg = p.bg, bg = ui_primary, bold = true },
     BufferLinePickSelected = { fg = p.bg, bg = ui_primary, bold = true },
-    BufferLineDuplicate = { fg = p.muted, italic = true },
-    BufferLineDuplicateSelected = { fg = p.muted, italic = true },
-    BufferLineDiagnostic = { fg = p.amber },
-    BufferLineDiagnosticSelected = { fg = p.amber, bold = true },
-    BufferLineError = { fg = p.red },
-    BufferLineErrorSelected = { fg = p.red, bold = true },
-    BufferLineWarning = { fg = p.amber },
-    BufferLineWarningSelected = { fg = p.amber, bold = true },
-    BufferLineInfo = { fg = p.info },
-    BufferLineInfoSelected = { fg = p.info, bold = true },
-    BufferLineHint = { fg = p.cyan },
-    BufferLineHintSelected = { fg = p.cyan, bold = true },
-    BufferLineOffsetSeparator = { fg = p.border, bg = p.bg_alt },
-    BufferLineTruncMarker = { fg = p.muted, bg = p.bg_alt },
+    BufferLinePickVisible = { fg = p.bg, bg = ui_primary, bold = true },
+    BufferLineDuplicate = { fg = p.muted, bg = sb_bg, italic = true },
+    BufferLineDuplicateSelected = { fg = p.fg_cool, bg = tab_sel_bg, italic = true },
+    BufferLineDuplicateVisible = { fg = p.muted, bg = p.surface, italic = true },
+    BufferLineDiagnostic = { fg = p.amber, bg = sb_bg },
+    BufferLineDiagnosticSelected = { fg = p.amber, bg = tab_sel_bg, bold = true },
+    BufferLineDiagnosticVisible = { fg = p.amber, bg = p.surface },
+    BufferLineError = { fg = p.red, bg = sb_bg },
+    BufferLineErrorSelected = { fg = p.red, bg = tab_sel_bg, bold = true },
+    BufferLineErrorVisible = { fg = p.red, bg = p.surface },
+    BufferLineErrorDiagnostic = { fg = p.red, bg = sb_bg },
+    BufferLineErrorDiagnosticSelected = { fg = p.red, bg = tab_sel_bg, bold = true },
+    BufferLineErrorDiagnosticVisible = { fg = p.red, bg = p.surface },
+    BufferLineWarning = { fg = p.amber, bg = sb_bg },
+    BufferLineWarningSelected = { fg = p.amber, bg = tab_sel_bg, bold = true },
+    BufferLineWarningVisible = { fg = p.amber, bg = p.surface },
+    BufferLineWarningDiagnostic = { fg = p.amber, bg = sb_bg },
+    BufferLineWarningDiagnosticSelected = { fg = p.amber, bg = tab_sel_bg, bold = true },
+    BufferLineWarningDiagnosticVisible = { fg = p.amber, bg = p.surface },
+    BufferLineInfo = { fg = p.info, bg = sb_bg },
+    BufferLineInfoSelected = { fg = p.info, bg = tab_sel_bg, bold = true },
+    BufferLineInfoVisible = { fg = p.info, bg = p.surface },
+    BufferLineInfoDiagnostic = { fg = p.info, bg = sb_bg },
+    BufferLineInfoDiagnosticSelected = { fg = p.info, bg = tab_sel_bg, bold = true },
+    BufferLineInfoDiagnosticVisible = { fg = p.info, bg = p.surface },
+    BufferLineHint = { fg = p.cyan, bg = sb_bg },
+    BufferLineHintSelected = { fg = p.cyan, bg = tab_sel_bg, bold = true },
+    BufferLineHintVisible = { fg = p.cyan, bg = p.surface },
+    BufferLineHintDiagnostic = { fg = p.cyan, bg = sb_bg },
+    BufferLineHintDiagnosticSelected = { fg = p.cyan, bg = tab_sel_bg, bold = true },
+    BufferLineHintDiagnosticVisible = { fg = p.cyan, bg = p.surface },
+    BufferLineNumbers = { fg = p.muted, bg = sb_bg },
+    BufferLineNumbersSelected = { fg = ui_primary, bg = tab_sel_bg, bold = true },
+    BufferLineNumbersVisible = { fg = p.muted, bg = p.surface },
+    BufferLineOffsetSeparator = { fg = p.border, bg = bg },
+    BufferLineOffsetTitle = { fg = ui_secondary, bg = dir_bg, bold = true },
+    BufferLineTruncMarker = { fg = p.muted, bg = tab_fill_bg },
 
     -- gitsigns
     GitSignsAdd = { fg = p.green },
@@ -520,9 +578,9 @@ function M.apply(opts, palette)
     GitSignsChangeLn = { bg = p.diff_change },
     GitSignsDeleteLn = { bg = p.diff_delete },
 
-    -- trouble
-    TroubleNormal = { fg = p.fg, bg = bg },
-    TroubleNormalNC = { fg = p.fg, bg = nc_bg },
+    -- trouble（侧栏/底部面板使用 bg_alt 区分代码主画布）
+    TroubleNormal = { fg = p.fg, bg = sb_bg },
+    TroubleNormalNC = { fg = p.fg, bg = sb_nc_bg },
     TroubleText = { fg = p.fg },
     TroubleCount = { fg = ui_primary, bg = p.dousha },
     TroubleIndent = { fg = p.muted2 },
@@ -551,12 +609,16 @@ function M.apply(opts, palette)
     IblScope = { fg = ui_scope },
     IblWhitespace = { fg = p.muted2 },
 
-    -- noice
+    -- noice（统一 surface 浮窗底色，边框/标题/图标零黑缝）
     NoiceCmdline = { fg = p.fg, bg = p.surface },
-    NoiceCmdlineIcon = { fg = ui_primary },
-    NoiceCmdlineIconSearch = { fg = ui_primary },
+    NoiceCmdlineIcon = { fg = ui_primary, bg = p.surface },
+    NoiceCmdlineIconSearch = { fg = ui_primary, bg = p.surface },
+    NoiceCmdlineIconLua = { fg = p.blue, bg = p.surface },
+    NoiceCmdlineIconFilter = { fg = p.amber, bg = p.surface },
+    NoiceCmdlineIconHelp = { fg = p.cyan, bg = p.surface },
     NoiceCmdlinePopup = { fg = p.fg, bg = p.surface },
-    NoiceCmdlinePopupBorder = { fg = p.border, bg = p.surface },
+    NoiceCmdlinePopupBorder = { fg = ui_secondary, bg = p.surface },
+    NoiceCmdlinePopupBorderSearch = { fg = p.amber, bg = p.surface },
     NoiceCmdlinePopupTitle = { fg = ui_primary, bg = p.surface, bold = true },
     NoiceConfirm = { fg = p.fg, bg = p.surface },
     NoiceConfirmBorder = { fg = p.border, bg = p.surface },
@@ -564,10 +626,15 @@ function M.apply(opts, palette)
     NoicePopupBorder = { fg = p.border, bg = p.surface },
     NoicePopupmenu = { fg = p.fg, bg = p.surface },
     NoicePopupmenuBorder = { fg = p.border, bg = p.surface },
-    NoicePopupmenuMatch = { fg = ui_secondary, bold = true },
+    NoicePopupmenuSelected = { fg = p.fg, bg = p.dousha, bold = true },
+    NoicePopupmenuMatch = { fg = ui_secondary, bg = p.surface, bold = true },
     NoiceMini = { fg = p.muted, bg = p.bg_alt },
     NoiceFormatProgressDone = { fg = ui_primary, bg = p.bg_alt },
     NoiceFormatProgressTodo = { fg = p.muted2, bg = p.bg_alt },
+
+    -- lazygit.nvim
+    LazyGitFloat = { fg = p.fg, bg = p.surface },
+    LazyGitBorder = { fg = ui_secondary, bg = p.surface },
 
     -- nvim-notify
     NotifyERRORBorder = { fg = p.red },
@@ -629,20 +696,21 @@ function M.apply(opts, palette)
     BlinkCmpKindValue = { fg = p.amber },
     BlinkCmpKindVariable = { fg = p.fg },
 
-    -- snacks explorer（文件树，主画布随 transparent）
-    SnacksExplorerNormal = { fg = p.fg, bg = bg },
-    SnacksExplorerWin = { fg = p.fg, bg = bg },
-    SnacksExplorerBorder = { fg = p.border, bg = bg },
-    SnacksExplorerTitle = { fg = ui_primary, bg = bg, bold = true },
+    -- snacks explorer（文件树侧栏用 bg_alt 与代码画布拉开层次，文件夹通过 SnacksExplorerDirLine 整行铺 surface 底色）
+    SnacksExplorerNormal = { fg = p.fg, bg = sb_bg },
+    SnacksExplorerWin = { fg = p.fg, bg = sb_bg },
+    SnacksExplorerBorder = { fg = p.border, bg = sb_bg },
+    SnacksExplorerTitle = { fg = ui_primary, bg = sb_bg, bold = true },
     SnacksExplorerSlashes = { fg = p.muted2 },
     SnacksExplorerHidden = { fg = p.muted2 },
-    SnacksExplorerIndent = { fg = p.muted2 },
-    SnacksExplorerGuide = { fg = p.muted2 },
+    SnacksExplorerIndent = { fg = p.border },
+    SnacksExplorerGuide = { fg = p.border },
     SnacksExplorerOpen = { fg = ui_primary },
     SnacksExplorerClose = { fg = p.muted },
     SnacksExplorerFile = { fg = p.fg },
-    SnacksExplorerDir = { fg = p.blue, bold = true },
-    SnacksExplorerDirOpen = { fg = p.blue, bold = true },
+    SnacksExplorerDir = { fg = ui_secondary, bold = true },
+    SnacksExplorerDirOpen = { fg = ui_primary, bold = true },
+    SnacksExplorerDirLine = { bg = dir_bg },
     SnacksExplorerGitAdded = { fg = p.green },
     SnacksExplorerGitUntracked = { fg = p.cyan },
     SnacksExplorerGitModified = { fg = p.amber },
@@ -689,17 +757,18 @@ function M.apply(opts, palette)
     FzfLuaScrollBorderEmpty = { fg = p.border },
     FzfLuaScrollBorderFull = { fg = ui_primary },
 
-    -- neo-tree / nvim-tree
-    NeoTreeNormal = { fg = p.fg, bg = bg },
-    NeoTreeNormalNC = { fg = p.muted, bg = nc_bg },
-    NeoTreeFloatBorder = { fg = p.border, bg = bg },
-    NeoTreeFloatTitle = { fg = ui_primary, bg = p.bg_alt, bold = true },
-    NeoTreeDirectoryName = { fg = p.blue, bold = true },
-    NeoTreeDirectoryIcon = { fg = ui_primary },
+    -- neo-tree / nvim-tree（侧栏使用 bg_alt 与代码区拉开背景层级，缩进线用结构边框色保证清晰）
+    NeoTreeNormal = { fg = p.fg, bg = sb_bg },
+    NeoTreeNormalNC = { fg = p.muted, bg = sb_nc_bg },
+    NeoTreeEndOfBuffer = { fg = sb_bg, bg = sb_bg },
+    NeoTreeFloatBorder = { fg = p.border, bg = p.surface },
+    NeoTreeFloatTitle = { fg = ui_primary, bg = p.surface, bold = true },
+    NeoTreeDirectoryName = { fg = p.blue, bg = dir_bg, bold = true },
+    NeoTreeDirectoryIcon = { fg = ui_primary, bg = dir_bg },
     NeoTreeFileName = { fg = p.fg },
     NeoTreeFileIcon = { fg = ui_primary },
     NeoTreeFileNameOpened = { fg = ui_primary },
-    NeoTreeIndentMarker = { fg = p.muted2 },
+    NeoTreeIndentMarker = { fg = p.border },
     NeoTreeRootName = { fg = ui_primary, bold = true },
     NeoTreeGitAdded = { fg = p.green },
     NeoTreeGitModified = { fg = p.amber },
@@ -711,18 +780,23 @@ function M.apply(opts, palette)
     NeoTreeInfo = { fg = p.info },
     NeoTreeCursorLine = { bg = p.dousha },
 
-    NvimTreeNormal = { fg = p.fg, bg = bg },
-    NvimTreeNormalNC = { fg = p.muted, bg = nc_bg },
+    NvimTreeNormal = { fg = p.fg, bg = sb_bg },
+    NvimTreeNormalNC = { fg = p.muted, bg = sb_nc_bg },
+    NvimTreeEndOfBuffer = { fg = sb_bg, bg = sb_bg },
+    NvimTreeSignColumn = { bg = sb_bg },
+    NvimTreeWinSeparator = { fg = p.border, bg = sb_bg },
     NvimTreeRootFolder = { fg = ui_primary, bold = true },
-    NvimTreeFolderName = { fg = p.blue },
-    NvimTreeFolderIcon = { fg = ui_primary },
-    NvimTreeOpenedFolderName = { fg = p.blue, bold = true },
-    NvimTreeEmptyFolderName = { fg = p.muted },
-    NvimTreeFileName = { fg = p.fg },
+    NvimTreeFolderName = { fg = p.blue, bg = dir_bg },
+    NvimTreeFolderIcon = { fg = ui_primary, bg = dir_bg },
+    NvimTreeOpenedFolderName = { fg = ui_primary, bg = dir_bg, bold = true },
+    NvimTreeEmptyFolderName = { fg = p.muted, bg = dir_bg },
+    NvimTreeFileName = { fg = p.fg, bg = sb_bg },
     NvimTreeExecFile = { fg = p.green_bright, bold = true },
     NvimTreeSpecialFile = { fg = ui_primary },
     NvimTreeSymlink = { fg = p.cyan, italic = true },
-    NvimTreeIndentMarker = { fg = p.muted2 },
+    NvimTreeIndentMarker = { fg = p.border },
+    NvimTreeLiveFilterPrefix = { fg = ui_primary, bg = p.surface, bold = true },
+    NvimTreeLiveFilterValue = { fg = p.fg, bg = p.surface, bold = true },
     NvimTreeGitDirty = { fg = p.amber },
     NvimTreeGitStaged = { fg = p.green },
     NvimTreeGitDeleted = { fg = p.red },
@@ -767,19 +841,26 @@ function M.apply(opts, palette)
     TreesitterContextBottom = { underline = true, sp = p.border },
     RenderMarkdownH1 = { fg = ui_heading1, bold = true },
     RenderMarkdownH2 = { fg = ui_primary, bold = true },
-    RenderMarkdownH3 = { fg = p.green, bold = true },
-    RenderMarkdownH4 = { fg = p.blue, bold = true },
-    RenderMarkdownH5 = { fg = p.purple, bold = true },
+    RenderMarkdownH3 = { fg = syn_string, bold = true },
+    RenderMarkdownH4 = { fg = syn_type, bold = true },
+    RenderMarkdownH5 = { fg = syn_keyword, bold = true },
     RenderMarkdownH6 = { fg = p.muted, bold = true },
-    RenderMarkdownCode = { fg = p.fg, bg = p.surface },
-    RenderMarkdownCodeInline = { fg = ui_secondary },
+    RenderMarkdownH1Bg = { fg = ui_heading1, bg = md_h1_bg, bold = true },
+    RenderMarkdownH2Bg = { fg = ui_primary, bg = md_h2_bg, bold = true },
+    RenderMarkdownH3Bg = { fg = syn_string, bg = md_h3_bg, bold = true },
+    RenderMarkdownH4Bg = { fg = syn_type, bg = md_h4_bg, bold = true },
+    RenderMarkdownH5Bg = { fg = syn_keyword, bg = md_h5_bg, bold = true },
+    RenderMarkdownH6Bg = { fg = p.muted, bg = md_h6_bg, bold = true },
+    RenderMarkdownCode = { fg = p.fg, bg = p.bg_alt },
+    RenderMarkdownCodeBorder = { fg = p.border, bg = p.bg_alt },
+    RenderMarkdownCodeInline = { fg = ui_secondary, bg = p.surface },
     RenderMarkdownBold = { fg = ui_secondary, bold = true },
     RenderMarkdownItalic = { italic = true },
     RenderMarkdownLink = { fg = p.blue, underline = true },
     RenderMarkdownUrl = { fg = p.blue_deep },
     RenderMarkdownBullet = { fg = ui_primary },
     RenderMarkdownQuote = { fg = p.muted, italic = true },
-    RenderMarkdownTableHead = { fg = ui_primary, bold = true },
+    RenderMarkdownTableHead = { fg = ui_primary, bg = p.bg_alt, bold = true },
     RenderMarkdownTableRow = { fg = p.fg },
     RenderMarkdownDash = { fg = p.border },
     RenderMarkdownHeader = { fg = p.muted },
@@ -787,6 +868,11 @@ function M.apply(opts, palette)
     RenderMarkdownChecked = { fg = p.green_bright },
     RenderMarkdownUnchecked = { fg = p.muted },
     RenderMarkdownTodo = { fg = p.amber },
+    RenderMarkdownInfo = { fg = p.info },
+    RenderMarkdownSuccess = { fg = p.green_bright },
+    RenderMarkdownHint = { fg = p.cyan },
+    RenderMarkdownWarn = { fg = p.amber },
+    RenderMarkdownError = { fg = p.red },
 
     -- todo-comments：批注
     TodoBgTODO = { fg = p.bg, bg = ui_emblem, bold = true },
@@ -829,6 +915,26 @@ function M.apply(opts, palette)
     MiniIconsRed = { fg = p.red_deep },
     MiniIconsYellow = { fg = p.gold },
   }
+
+  -- bufferline 动态生成的图标组（BufferLineMiniIcons{Color}{,Inactive,Selected}）在 themable=true 下
+  -- 若未预定义会回退到 bufferline 按 Normal.bg 推算的纯黑背景，导致色块标签图标处出现黑底缺口；
+  -- 这里统一按三种标签态补齐底色，确保图标与满涂标签无缝融合。
+  for _, entry in ipairs({
+    { "Azure", p.blue },
+    { "Blue", p.blue_deep },
+    { "Cyan", p.cyan },
+    { "Green", p.green },
+    { "Grey", p.muted },
+    { "Orange", p.ochre },
+    { "Purple", p.purple },
+    { "Red", p.red_deep },
+    { "Yellow", p.gold },
+  }) do
+    local name, fg = entry[1], entry[2]
+    plugins["BufferLineMiniIcons" .. name] = { fg = fg, bg = sb_bg }
+    plugins["BufferLineMiniIcons" .. name .. "Inactive"] = { fg = fg, bg = p.surface }
+    plugins["BufferLineMiniIcons" .. name .. "Selected"] = { fg = fg, bg = tab_sel_bg }
+  end
 
   -- 通知正文 / 边框 / 标题 / 底栏按 level 分组：SnacksNotifier{,Border,Title,Footer,Icon} + 级别。
   -- 图标保留语义色（error 夕阳红 / warn 琥珀 / info 石青 / debug·trace 苍），其余统一浮窗色。

@@ -36,6 +36,7 @@ local state = {
   frames = {}, -- tabpage -> { up=winid, down=winid, left=winid, right=winid }
   text = {}, -- tabpage -> { edge = 上次写入的文本 }，避免重复 set_lines
   enabled = true,
+  suspended = false,
   mode = "flash", -- "flash" | "always" | "off"
   palette = nil,
   edges = "shared", -- "shared" | "screen"
@@ -47,14 +48,22 @@ local state = {
 }
 
 local function schedule_update()
-  if state.scheduled then
+  if state.suspended or state.scheduled then
     return
   end
   state.scheduled = true
   vim.schedule(function()
     state.scheduled = false
-    M.update()
+    if not state.suspended then
+      M.update()
+    end
   end)
+end
+
+--- 在批量切布局期间挂起 pane 框刷新，避免绘制半成品中间态。
+---@param flag boolean
+function M.suspend(flag)
+  state.suspended = (flag == true)
 end
 
 local function current_real_win()
@@ -483,7 +492,7 @@ end
 --- 主入口：根据聚焦窗口重画边框
 ---@param opts? { flash?: boolean }
 function M.update(opts)
-  if not state.enabled then
+  if not state.enabled or state.suspended then
     return
   end
   prune_closed_tabs()
@@ -590,6 +599,7 @@ end
 --- 色板把框画回来。
 function M.teardown()
   state.enabled = false
+  state.suspended = false
   state.scheduled = false
   state.palette = nil
   pcall(vim.api.nvim_del_augroup_by_name, "LoongPaneFrame")

@@ -24,8 +24,20 @@ loong ships multiple distinct sub-themes selectable via `theme` (default `"封�
 | Sub-theme (Alias) | Spirit | Contrast principle | Key colors |
 |---|---|---|---|
 | `"封狼居胥"` (`"han"`, default) | Han — bold & monumental | **Dark red, bright gold**: muted rouge borders + light gold highlights + cinnabar emblem | `#5E272C` ![](https://placehold.co/16x16/5E272C/5E272C.png) `#F0C239` ![](https://placehold.co/16x16/F0C239/F0C239.png) `#F43E06` ![](https://placehold.co/16x16/F43E06/F43E06.png) |
-| `"只此青綠"` (`"song"`) | Song — poetic & refined | **Dark teal, bright green**: deep celadon borders + willow-green highlights + mineral teal emblem | `#1A4E43` ![](https://placehold.co/16x16/1A4E43/1A4E43.png) `#BCE672` ![](https://placehold.co/16x16/BCE672/BCE672.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
-| `"昭昭日月"` (`"ming"`) | Ming — radiant & imperial | **Dark yellow, bright red**: muted imperial-yellow borders + bright vermilion highlights + imperial-yellow emblem | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+| `"只此青綠"` (`"song"`) | Song — poetic & refined | **Mineral azurite blue & jade green**: slate-blue ink surfaces + deep azurite borders + celadon-aqua & cerulean-blue highlights + malachite emblem | `#1D5466` ![](https://placehold.co/16x16/1D5466/1D5466.png) `#56B6E6` ![](https://placehold.co/16x16/56B6E6/56B6E6.png) `#66D9CE` ![](https://placehold.co/16x16/66D9CE/66D9CE.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
+| `"昭昭日月"` (`"ming"`) | Ming — radiant & imperial | **Dark yellow, bright red**: warm amber-ink surfaces + muted imperial-yellow borders + bright vermilion highlights + imperial-yellow emblem | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+
+## Surface Hierarchy
+
+Beyond structural borders, loong separates workspace depth through four tonal surface tiers across every sub-theme and variant (`default` / `blade` / `paper`):
+
+| Tier | Token | Used For |
+|---|---|---|
+| Recessed | `gutter` | Inactive dimmed windows (`NormalNC`), `TabLineFill` / `BufferLineFill` track |
+| Primary Canvas | `bg` | Active code buffers (`Normal`) |
+| Sidebar / Panel | `bg_alt` | Sidebars & file rows (`NormalSB`, `SnacksExplorerNormal`, `NvimTree`, `NeoTree`, `Trouble`, `card_frame`, Markdown code blocks) |
+| Elevated Float / Dir | `surface` / `surface2` | Floating cards, borders & titles (`NormalFloat`, `FloatBorder`, `FloatTitle`, `WhichKeyNormal`, `NoiceCmdlinePopup`, `LazyGitFloat`, `Pmenu`), full-row explorer folders (`SnacksExplorerDirLine`, `NvimTreeFolderName`), and explorer top search input (`SnacksPickerInput`) |
+| Active Tab / Selection | `dousha` | Filled active buffer tab (`BufferLineBufferSelected`, `TabLineSel`) and menu/list selection (`PmenuSel`, `SnacksPickerListCursorLine`) |
 
 ```lua
 require("loong").setup({ theme = "只此青綠" }) -- or "song"

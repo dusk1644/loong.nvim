@@ -66,6 +66,9 @@ for _, tname in ipairs(themes.ORDER) do
     t.contrast(p.ui_emblem, p.bg, 4.5, tag .. "ui_emblem on bg")
     t.contrast(p.ui_visual, p.bg, 4.5, tag .. "ui_visual on bg")
     t.contrast(p.ui_terminal, p.bg, 4.5, tag .. "ui_terminal on bg")
+    for _, skey in ipairs({ "syn_function", "syn_keyword", "syn_type", "syn_string", "syn_operator", "syn_special", "syn_constant" }) do
+      t.contrast(p[skey], p.bg, 4.5, tag .. skey .. " on bg")
+    end
     if tname ~= "封狼居胥" then
       t.contrast(p.ui_heading1, p.bg, 4.5, tag .. "ui_heading1 on bg")
     end

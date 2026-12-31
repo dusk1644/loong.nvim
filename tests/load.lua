@@ -549,10 +549,12 @@ t.eq(ll_han_blade.terminal.a.bg, "#19C29D", "封狼居胥 blade lualine terminal
 -- 切到「只此青綠」
 pcall(cmd.run, "theme 只此青綠")
 t.eq(cfg.get().theme, "只此青綠", ":Loong theme 只此青綠 应切换配置")
-t.eq(fg("WinSeparator"), hex_int("#1A4E43"), "只此青綠 边框应为暗青绿")
-t.eq(fg("FloatBorder"), hex_int("#1A4E43"), "只此青綠 浮窗边框应为暗青绿")
-t.eq(fg("FloatTitle"), hex_int("#BCE672"), "只此青綠 标题应为松花青绿")
-t.eq(fg("CursorLineNr"), hex_int("#BCE672"), "只此青綠 当前行号应为松花青绿")
+t.eq(fg("WinSeparator"), hex_int("#1D5466"), "只此青綠 边框应为暗石青")
+t.eq(fg("FloatBorder"), hex_int("#1D5466"), "只此青綠 浮窗边框应为暗石青")
+t.eq(fg("FloatTitle"), hex_int("#66D9CE"), "只此青綠 标题应为天青碧")
+t.eq(fg("CursorLineNr"), hex_int("#66D9CE"), "只此青綠 当前行号应为天青碧")
+t.eq(fg("Function"), hex_int("#56B6E6"), "只此青綠 函数应为天青蓝")
+t.eq(fg("Keyword"), hex_int("#2DB89A"), "只此青綠 关键字应为石绿")
 t.eq(fg("SnacksDashboardHeader"), hex_int("#12A182"), "只此青綠 盘龙应为石绿")
 package.loaded["lualine.themes.loong"] = nil
 local ll_song = require("lualine.themes.loong")
@@ -586,8 +588,8 @@ vim.wait(200, function()
   return vim.o.background == "light"
 end, 20)
 t.eq(vim.g.colors_name, "loong-paper", "只此青綠 + paper 应加载 loong-paper")
-t.eq(fg("WinSeparator"), hex_int("#4A8575"), "只此青綠 + paper 边框应为青瓷")
-t.eq(fg("FloatTitle"), hex_int("#255B34"), "只此青綠 + paper 标题应为深松花青")
+t.eq(fg("WinSeparator"), hex_int("#3E7A8F"), "只此青綠 + paper 边框应为石青")
+t.eq(fg("FloatTitle"), hex_int("#0B556B"), "只此青綠 + paper 标题应为深天青")
 t.eq(fg("SnacksDashboardHeader"), hex_int("#13705E"), "只此青綠 + paper 盘龙应为深石绿")
 
 require("loong").setup({ theme = "昭昭日月", variant = "blade" })

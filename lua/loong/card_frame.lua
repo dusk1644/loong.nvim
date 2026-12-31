@@ -32,6 +32,7 @@ local specs = {
 local state = {
   active = false,
   enabled = true,
+  suspended = false,
   corner = "meander",
   palette = nil,
   creating = false,
@@ -229,22 +230,28 @@ function M.set_hl(palette)
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false }) or {}
   local is_transparent = normal.bg == nil
   if palette then
-    -- 边框浮窗与标题背景对齐主画布（palette.bg），让动态高度卡片的圆角和留白区域零色差。
+    -- 侧栏卡片采用 bg_alt（次级面板底色），与代码主画布形成清晰空间层级；
+    -- 动态高度（top/bottom）卡片保留主画布对齐高亮供外沿零色差过渡。
     local canvas_bg = is_transparent and "NONE" or palette.bg
     local sb_bg = is_transparent and "NONE" or (palette.bg_alt or palette.bg)
-    local sb_nc_bg = is_transparent and "NONE" or (palette.gutter or sb_bg)
-    vim.api.nvim_set_hl(0, "LoongCardNormal", { fg = palette.fg, bg = canvas_bg })
-    vim.api.nvim_set_hl(0, "LoongCardNormalNC", { fg = palette.muted, bg = canvas_bg })
-    vim.api.nvim_set_hl(0, "LoongCardEndOfBuffer", { fg = canvas_bg, bg = canvas_bg })
-    vim.api.nvim_set_hl(0, "LoongCardFrame", { fg = palette.border, bg = canvas_bg })
+    vim.api.nvim_set_hl(0, "LoongCardNormal", { fg = palette.fg, bg = sb_bg })
+    vim.api.nvim_set_hl(0, "LoongCardNormalNC", { fg = palette.muted, bg = sb_bg })
+    vim.api.nvim_set_hl(0, "LoongCardEndOfBuffer", { fg = sb_bg, bg = sb_bg })
+    vim.api.nvim_set_hl(0, "LoongCardFrame", { fg = palette.border, bg = sb_bg })
     vim.api.nvim_set_hl(0, "LoongCardFrameActive", {
       fg = palette.border_active or palette.ui_primary or palette.accent,
-      bg = canvas_bg,
+      bg = sb_bg,
       bold = true,
     })
-    vim.api.nvim_set_hl(0, "LoongCardTitle", { fg = palette.muted, bg = canvas_bg, bold = true })
+    vim.api.nvim_set_hl(0, "LoongCardTitle", { fg = palette.muted, bg = sb_bg, bold = true })
     vim.api.nvim_set_hl(0, "LoongCardTitleActive", {
       fg = palette.ui_primary or palette.gold or palette.fg,
+      bg = sb_bg,
+      bold = true,
+    })
+    vim.api.nvim_set_hl(0, "LoongCardFrameCanvas", { fg = palette.border, bg = canvas_bg })
+    vim.api.nvim_set_hl(0, "LoongCardFrameCanvasActive", {
+      fg = palette.border_active or palette.ui_primary or palette.accent,
       bg = canvas_bg,
       bold = true,
     })
@@ -255,13 +262,15 @@ function M.set_hl(palette)
   local border_spec = util.resolve_theme_fg()
   local title_spec = util.resolve_theme_fg({ "Title", "Directory", "Normal" })
   local muted_spec = util.resolve_theme_fg({ "Comment", "NonText", "Normal" })
-  vim.api.nvim_set_hl(0, "LoongCardNormal", { link = "Normal" })
-  vim.api.nvim_set_hl(0, "LoongCardNormalNC", { link = "NormalNC" })
+  vim.api.nvim_set_hl(0, "LoongCardNormal", { link = "NormalSB" })
+  vim.api.nvim_set_hl(0, "LoongCardNormalNC", { link = "NormalSB" })
   vim.api.nvim_set_hl(0, "LoongCardEndOfBuffer", { link = "EndOfBuffer" })
   vim.api.nvim_set_hl(0, "LoongCardFrame", border_spec)
   vim.api.nvim_set_hl(0, "LoongCardFrameActive", vim.tbl_extend("force", {}, title_spec, { bold = true }))
   vim.api.nvim_set_hl(0, "LoongCardTitle", vim.tbl_extend("force", {}, muted_spec, { bold = true }))
   vim.api.nvim_set_hl(0, "LoongCardTitleActive", vim.tbl_extend("force", {}, title_spec, { bold = true }))
+  vim.api.nvim_set_hl(0, "LoongCardFrameCanvas", border_spec)
+  vim.api.nvim_set_hl(0, "LoongCardFrameCanvasActive", vim.tbl_extend("force", {}, title_spec, { bold = true }))
 end
 
 --- 时辰跨档时仅刷新激活态边框颜色。
@@ -272,12 +281,12 @@ function M.refresh_accent(palette)
   end
   state.palette = palette
   local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false }) or {}
-  local canvas_bg = normal.bg == nil and "NONE" or palette.bg
-  vim.api.nvim_set_hl(0, "LoongCardFrameActive", {
-    fg = palette.border_active or palette.ui_primary or palette.accent,
-    bg = canvas_bg,
-    bold = true,
-  })
+  local is_transparent = normal.bg == nil
+  local sb_bg = is_transparent and "NONE" or (palette.bg_alt or palette.bg)
+  local canvas_bg = is_transparent and "NONE" or palette.bg
+  local active_fg = palette.border_active or palette.ui_primary or palette.accent
+  vim.api.nvim_set_hl(0, "LoongCardFrameActive", { fg = active_fg, bg = sb_bg, bold = true })
+  vim.api.nvim_set_hl(0, "LoongCardFrameCanvasActive", { fg = active_fg, bg = canvas_bg, bold = true })
 end
 
 local function build_top_border(width, spec, focused)
@@ -345,7 +354,10 @@ local function draw_card_frame(tab, target_win, spec, focused)
   end
 
   local entry = ensure_entry(tab, target_win)
-  local hl = focused and "LoongCardFrameActive" or "LoongCardFrame"
+  local use_canvas = (anchor ~= "full")
+  local hl = use_canvas
+      and (focused and "LoongCardFrameCanvasActive" or "LoongCardFrameCanvas")
+    or (focused and "LoongCardFrameActive" or "LoongCardFrame")
   local c = CORNERS[state.corner] or CORNERS.round
 
   local top_line, title_span = build_top_border(w, spec, focused)
@@ -374,14 +386,22 @@ local function draw_card_frame(tab, target_win, spec, focused)
 end
 
 local function schedule_update()
-  if state.scheduled then
+  if state.suspended or state.scheduled then
     return
   end
   state.scheduled = true
   vim.schedule(function()
     state.scheduled = false
-    M.update()
+    if not state.suspended then
+      M.update()
+    end
   end)
+end
+
+--- 在批量切布局期间挂起卡片框刷新，避免绘制半成品中间态；解除挂起后可立即同步调用 `M.update()`。
+---@param flag boolean
+function M.suspend(flag)
+  state.suspended = (flag == true)
 end
 
 --- 注册一个需要绘制带标题四边卡片框的侧栏 filetype。
@@ -426,7 +446,7 @@ end
 
 --- 按当前 tab 真实窗口同步所有侧栏卡片框与空白分隔间隙。
 function M.update()
-  if not (state.active and state.enabled) or state.creating then
+  if not (state.active and state.enabled) or state.creating or state.suspended then
     return
   end
 
@@ -586,7 +606,7 @@ function M.apply(opts, palette)
             state.mine[id] = nil
             return
           end
-        elseif state.creating then
+        elseif state.creating or state.suspended then
           return
         elseif ev.event == "TextChanged" then
           local b = ev.buf
@@ -594,7 +614,11 @@ function M.apply(opts, palette)
             return
           end
         end
-        schedule_update()
+        if ev.event == "BufWinEnter" or ev.event == "WinResized" then
+          M.update()
+        else
+          schedule_update()
+        end
       end,
     }
   )
@@ -603,6 +627,7 @@ end
 
 function M.teardown()
   state.active = false
+  state.suspended = false
   state.scheduled = false
   state.palette = nil
   pcall(vim.api.nvim_del_augroup_by_name, GROUP)

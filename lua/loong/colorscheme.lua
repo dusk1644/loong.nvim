@@ -63,6 +63,13 @@ local UI_BASE_LINKS = {
   { "ui_scope", "cyan" },
   { "ui_visual", "gold" },
   { "ui_terminal", "cyan" },
+  { "syn_function", "gold" },
+  { "syn_keyword", "purple" },
+  { "syn_type", "blue" },
+  { "syn_string", "green" },
+  { "syn_operator", "rose" },
+  { "syn_special", "gold_soft" },
+  { "syn_constant", "amber" },
 }
 
 --- 运行用户 on_colors 钩子；若改了语义色但未手改 c.terminal，同步重建 terminal 16 色。

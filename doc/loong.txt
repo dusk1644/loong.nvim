@@ -182,11 +182,12 @@ pane_frame_edges ~
 theme ~
     子主题（古典配色精选），默认 "封狼居胥"，与 |loong-variants| 正交组合：
         "封狼居胥"  红暗金亮：暗胭脂结构框 + 亮缃金高亮 + 银朱龙印（默认）
-        "只此青綠"  青暗绿亮：暗青绿结构框 + 松花青绿高亮 + 石绿龙印
+        "只此青綠"  青绿山水：暗石青结构框 + 天青蓝/天青碧高亮 + 石绿龙印（含青绿系代码语法调校）
         "昭昭日月"  黄暗红亮：暗明黄结构框 + 亮朱红高亮 + 大明黄龙印
-    只切换界面气质（结构边框、标题、活动标签、行号、浮窗/匹配、玄龙启动页与
-    模式印章），不影响语法语义色、terminal 16 色与 |loong-config-accent| 的
-    十二时辰点缀色。运行时切换：`:Loong theme 封狼居胥|只此青綠|昭昭日月`。
+    切换界面气质（结构边框、层级底色、标题、活动标签、行号、浮窗/匹配、玄龙启动页
+    与模式印章，以及子主题专属语法角色），不影响 terminal 16 色与
+    |loong-config-accent| 的十二时辰点缀色。运行时切换：
+    `:Loong theme 封狼居胥|只此青綠|昭昭日月`。
 
                                                *loong-config-accent*
 accent ~
@@ -312,10 +313,11 @@ sections.lualine_a 也是 "mode"，光看它分不出「默认」和「想关」
 中国古典色，全部定义在 lua/loong/palette.lua，是全项目唯一色源。
 
     角色         中文名    HEX
-    主背景       墨       #0B0B0D
-    次背景       玄       #141216
-    浮窗/菜单    黛       #1D1B22
-    选中/Visual  黛青     #23282B / #2E3A40
+    主背景       墨       #0B0B0D   （活动代码主画布 Normal）
+    次背景       玄       #141216   （侧栏 NormalSB / 文件树 / 代码块；只此青綠与昭昭日月自带青墨/赭墨调校）
+    浮窗/目录    黛       #1D1B22   （NormalFloat / WhichKeyNormal / Noice / LazyGit / Pmenu / 文件树整行目录背景 SnacksExplorerDirLine；搜索框用 surface2）
+    凹槽/压暗    幽墨     #08080A   （NormalNC / BufferLineFill 凹槽轨道）
+    选中/活动卡  黛青     #23282B / #2E3A40（Visual / PmenuSel / 满涂色块活动标签 BufferLineBufferSelected）
     结构边框     暗胭脂   #5E272C
     点睛（光标/框） 银朱  #F43E06
     错误         夕阳红   #F0432A

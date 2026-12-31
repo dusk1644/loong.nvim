@@ -24,8 +24,20 @@ loong 内置多套风格迥异的古典子主题，由 `theme` 切换（默认 `
 | 子主题 | 意境 | 配色法则 | 核心色 |
 |---|---|---|---|
 | `"封狼居胥"`（默认） | 汉风雄浑大气 | **红暗金亮**：暗胭脂结构框 + 亮缃金高亮 + 银朱龙印 | `#5E272C` ![](https://placehold.co/16x16/5E272C/5E272C.png) `#F0C239` ![](https://placehold.co/16x16/F0C239/F0C239.png) `#F43E06` ![](https://placehold.co/16x16/F43E06/F43E06.png) |
-| `"只此青綠"` | 宋韵文艺顶峰 | **青暗绿亮**：暗青绿结构框 + 松花青绿高亮 + 石绿龙印 | `#1A4E43` ![](https://placehold.co/16x16/1A4E43/1A4E43.png) `#BCE672` ![](https://placehold.co/16x16/BCE672/BCE672.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
-| `"昭昭日月"` | 皇明炽烈明朗 | **黄暗红亮**：暗明黄结构框 + 亮朱红高亮 + 大明黄龙印 | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+| `"只此青綠"` | 宋韵文艺顶峰 | **石青蓝绿相融**：青墨蓝底色 + 暗石青结构框 + 天青蓝/天青碧高亮 + 石绿龙印 | `#1D5466` ![](https://placehold.co/16x16/1D5466/1D5466.png) `#56B6E6` ![](https://placehold.co/16x16/56B6E6/56B6E6.png) `#66D9CE` ![](https://placehold.co/16x16/66D9CE/66D9CE.png) `#12A182` ![](https://placehold.co/16x16/12A182/12A182.png) |
+| `"昭昭日月"` | 皇明炽烈明朗 | **黄暗红亮**：赭墨多层级底色 + 暗明黄结构框 + 亮朱红高亮 + 大明黄龙印 | `#5C4B22` ![](https://placehold.co/16x16/5C4B22/5C4B22.png) `#FF4C00` ![](https://placehold.co/16x16/FF4C00/FF4C00.png) `#EACD76` ![](https://placehold.co/16x16/EACD76/EACD76.png) |
+
+## 多层级背景色体系
+
+除结构边框外，loong 在所有子主题与变体（`default` / `blade` / `paper`）上均提供四档背景层级，让侧栏、代码主画布、标签轨道与悬浮弹窗天然拉开空间景深：
+
+| 层级 | 色板键 | 适用区域 |
+|---|---|---|
+| 凹槽 / 压暗 | `gutter` | 非活动窗口（`NormalNC`）、`TabLineFill` / `BufferLineFill` 轨道 |
+| 主画布 | `bg` | 活动代码缓冲（`Normal`） |
+| 侧栏 / 文件行 | `bg_alt` | 文件树与侧栏（`NormalSB`、`SnacksExplorerNormal`、`NvimTree`、`NeoTree`、`Trouble`、`card_frame`、Markdown 代码块） |
+| 悬浮层 / 目录行 | `surface` / `surface2` | 各类浮窗、边框与标题（`NormalFloat`、`FloatBorder`、`FloatTitle`、`WhichKeyNormal`、`NoiceCmdlinePopup`、`LazyGitFloat`、`Pmenu`）、文件树整行目录背景（`SnacksExplorerDirLine`、`NvimTreeFolderName`）与顶部搜索框（`SnacksPickerInput`） |
+| 活动标签 / 选中态 | `dousha` | 满涂色块的活动标签卡（`BufferLineBufferSelected`、`TabLineSel`）与菜单/列表当前选中行（`PmenuSel`、`SnacksPickerListCursorLine`） |
 
 ```lua
 require("loong").setup({ theme = "只此青綠" })
