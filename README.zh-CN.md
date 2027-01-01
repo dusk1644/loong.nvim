@@ -19,7 +19,7 @@
 
 ## 配色精选（子主题）
 
-loong 内置多套风格迥异的古典子主题，由 `theme` 切换（默认 `"封狼居胥"`），并与 `variant`（`default` / `blade` / `paper`）正交组合。子主题重塑整套界面的框饰与气质（结构边框、标题、活动标签、当前行号、浮窗与补全匹配、玄龙启动页、模式印章），代码语法可读性与十二时辰点缀色（`accent = "shichen"`）保持独立不变。
+loong 内置多套风格迥异的古典子主题，由 `theme` 切换（默认 `"封狼居胥"`），并与 `variant`（`default` / `blade` / `paper`）正交组合。子主题重塑多层级底色、结构边框、标题、活动标签、当前行号、浮窗与补全匹配、玄龙启动页、模式印章，以及可选的子主题专属语法色板（如 `只此青綠` 的石青蓝绿语法体系），同时保持十二时辰点缀色（`accent = "shichen"`）与终端 16 色不变。
 
 | 子主题 | 意境 | 配色法则 | 核心色 |
 |---|---|---|---|
@@ -34,9 +34,9 @@ loong 内置多套风格迥异的古典子主题，由 `theme` 切换（默认 `
 | 层级 | 色板键 | 适用区域 |
 |---|---|---|
 | 凹槽 / 压暗 | `gutter` | 非活动窗口（`NormalNC`）、`TabLineFill` / `BufferLineFill` 轨道 |
-| 主画布 | `bg` | 活动代码缓冲（`Normal`） |
+| 主画布 / 线框浮窗 | `bg` | 活动代码缓冲（`Normal`）与带线框浮窗（`NormalFloat`、`FloatBorder`、`FloatTitle`、`WhichKeyNormal`、`NoiceCmdlinePopup`、`LazyGitFloat`、`SnacksInputNormal`） |
 | 侧栏 / 文件行 | `bg_alt` | 文件树与侧栏（`NormalSB`、`SnacksExplorerNormal`、`NvimTree`、`NeoTree`、`Trouble`、`card_frame`、Markdown 代码块） |
-| 悬浮层 / 目录行 | `surface` / `surface2` | 各类浮窗、边框与标题（`NormalFloat`、`FloatBorder`、`FloatTitle`、`WhichKeyNormal`、`NoiceCmdlinePopup`、`LazyGitFloat`、`Pmenu`）、文件树整行目录背景（`SnacksExplorerDirLine`、`NvimTreeFolderName`）与顶部搜索框（`SnacksPickerInput`） |
+| 补全菜单 / 目录行 | `surface` / `surface2` | 补全菜单（`Pmenu`、`BlinkCmpMenu`）、文件树整行目录背景（`SnacksExplorerDirLine`、`NvimTreeFolderName`）与顶部搜索框（`SnacksPickerInput`） |
 | 活动标签 / 选中态 | `dousha` | 满涂色块的活动标签卡（`BufferLineBufferSelected`、`TabLineSel`）与菜单/列表当前选中行（`PmenuSel`、`SnacksPickerListCursorLine`） |
 
 ```lua
@@ -190,7 +190,7 @@ Neovim 的 split 之间固定只有 1 格，原生做不出真正多格 gap；�
 </div>
 
 `"meander"`（默认，`╔╗╚╝` 回纹角）、`"square"`（`┌┐└┘` 方角）、`"round"`（`╭╮╰╯` 圆角）。
-`pane_frame_mode` 选亮多久：`"flash"`（默认）在焦点换过去时亮约两秒然后自动收掉；
+`pane_frame_mode` 选亮多久：`"flash"`（默认）在焦点换过去时亮约 300ms 然后自动收掉；
 `"always"` 一直开着；`"off"` 等同 `pane_frame = false`。默认的 flash 不占行、不动布局，
 收掉后什么都不挡。默认 `pane_frame_edges = "screen"` 贴屏幕边也画，保证框完整可见；
 改成 `"shared"` 则只画真实窗间分隔线（更克制但框可能不完整）。always 模式下顶边用
@@ -275,7 +275,7 @@ require("loong").setup({
   dim_inactive = true,        -- 非活动窗口背景压暗
   active_border = false,      -- 可选：活动 pane 分隔线改点缀色（默认关，分隔线一律用主题色）
   pane_frame = true,          -- 给聚焦 pane 画一圈框（原生浮窗实现）
-  pane_frame_mode = "flash",  -- "flash" 焦点换过去亮约两秒后收（默认）| "always" 一直开 | "off" 不画
+  pane_frame_mode = "flash",  -- "flash" 焦点换过去亮约 300ms 后收（默认）| "always" 一直开 | "off" 不画
   pane_frame_edges = "screen", -- "screen" 贴屏幕边也画（默认，框完整）| "shared" 只画窗间分隔线
   card_frame = true,          -- 侧栏（NvimTree / neo-tree / 自定义注册侧栏）带标题四边卡片框
   frame_corner = "meander",   -- pane / 卡片框四角：meander（╔╗╚╝）| square（┌┐└┘）| round（╭╮╰╯）

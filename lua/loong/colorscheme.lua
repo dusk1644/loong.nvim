@@ -177,6 +177,10 @@ local function sync_background(want)
     if not M.is_active() then
       return -- 已经切到别的配色，不要抢 'background'
     end
+    local expected = active_opts and (active_opts.background or "dark") or nil
+    if expected ~= want then
+      return -- 已被后续变体切换覆盖，丢弃过期回调
+    end
     syncing_background = true
     local ok, err = pcall(function()
       vim.o.background = want

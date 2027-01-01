@@ -128,6 +128,21 @@ function M.apply(opts, palette)
   end
 end
 
+--- 批量布局切换期间挂起或恢复浮窗边框（card_frame / winsep）重绘。
+---@param flag boolean
+function M.suspend(flag)
+  pcall(require("loong.card_frame").suspend, flag == true)
+  pcall(require("loong.winsep").suspend, flag == true)
+end
+
+--- 主动同步刷新侧栏卡片框等组件位置（例如布局切换完成后调用）。
+function M.refresh()
+  if not active then
+    return
+  end
+  pcall(require("loong.card_frame").update)
+end
+
 --- 彻底收掉所有组件：浮窗框、占位 winbar、fillchars、winborder、winhighlight、
 --- dashboard logo、lualine 印章/时辰与等待事件。
 function M.teardown()

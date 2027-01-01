@@ -85,6 +85,63 @@ local function apply_mode(mode, opts)
   vim.cmd.colorscheme(name)
 end
 
+--- 保存配置并注册 `:Loong` 命令，但不主动切换当前 colorscheme（供由宿主统筹加载时机的场景使用）。
+---@param opts? table
+---@return table
+function M.configure(opts)
+  local result = config.setup(opts)
+  require("loong.command").setup()
+  return vim.deepcopy(result)
+end
+
+--- 重置配置为默认值；若传入 `opts` 则在其上叠加，并按生效模式重新应用。
+---@param opts? table
+---@return table
+function M.reset(opts)
+  config.reset()
+  local result = type(opts) == "table" and config.setup(opts) or config.get()
+  require("loong.command").setup()
+  apply_mode(result.mode, { via_cmd = true, variant = result.variant })
+  return vim.deepcopy(result)
+end
+
+--- 返回内置古典子主题有序列表副本。
+---@return string[]
+function M.themes()
+  return vim.deepcopy(require("loong.themes").ORDER)
+end
+
+--- 注册一个需要绘制带标题四边卡片框的侧栏 filetype。
+---@param ft string
+---@param spec table
+function M.register_card_frame(ft, spec)
+  require("loong.card_frame").register(ft, spec)
+end
+
+--- 判断指定 filetype 当前是否启用了侧栏卡片框。
+---@param ft string
+---@return boolean
+function M.is_card_framed(ft)
+  return require("loong.card_frame").is_framed_ft(ft)
+end
+
+--- 判断指定 filetype 的卡片框是否需要通过 winbar 预留顶框行。
+---@param ft string
+---@return boolean
+function M.card_frame_needs_winbar(ft)
+  return require("loong.card_frame").needs_winbar_spacer(ft)
+end
+
+--- 返回当前激活的状态栏原生段提供器（含 mode_flag / clock_flag / tier_*_sep）；未激活时返回 nil。
+---@return table?
+function M.statusline()
+  local mod = require("loong.statusline")
+  if type(mod) == "table" and type(mod.is_active) == "function" and mod.is_active() then
+    return mod
+  end
+  return nil
+end
+
 --- 保存配置，并按 mode 应用：
 ---   · "theme" / "colorscheme"：应用 loong 配色；若已在 loong 配色下重跑 setup() 且未显式指定
 ---     variant，保留当前显示的变体与 background（例如 loong-paper 热重载不被顶回深色）
@@ -136,6 +193,29 @@ function M.opts()
     return vim.deepcopy(config.get())
   end
   return colorscheme.opts()
+end
+
+--- 组件层当前是否处于激活状态。
+---@return boolean
+function M.is_components_active()
+  return components.is_active()
+end
+
+--- 批量布局切换期间挂起或恢复组件浮窗框刷新，避免绘制半成品中间态。
+---@param flag boolean
+function M.suspend_chrome(flag)
+  components.suspend(flag)
+end
+
+--- 主动刷新组件浮窗框（如布局切换完成后立即同步）。
+function M.refresh_chrome()
+  components.refresh()
+end
+
+--- 返回与当前 `frame_corner`（square / round / meander）几何统一的浮窗 `border` 配置。
+---@return string|table
+function M.float_border()
+  return require("loong.borders").float_border(config.get().frame_corner)
 end
 
 --- 时辰跨档后只重算并应用点缀色；theme 模式下同步刷新组件点缀色。

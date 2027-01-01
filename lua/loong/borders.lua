@@ -96,7 +96,7 @@ local saved_fillchars = nil
 local saved_winborder = nil
 
 local function apply_fillchars(chars)
-  local cur = vim.api.nvim_get_option_value("fillchars", {})
+  local cur = vim.api.nvim_get_option_value("fillchars", { scope = "global" })
   if saved_fillchars == nil then
     saved_fillchars = cur
   end
@@ -104,19 +104,19 @@ local function apply_fillchars(chars)
   for k, v in pairs(supported(chars)) do
     map[k] = v
   end
-  vim.o.fillchars = encode(map)
+  vim.go.fillchars = encode(map)
 end
 
 local function restore_fillchars()
   if saved_fillchars == nil then
     return
   end
-  local map = parse(vim.api.nvim_get_option_value("fillchars", {}))
+  local map = parse(vim.api.nvim_get_option_value("fillchars", { scope = "global" }))
   local saved = parse(saved_fillchars)
   for _, key in ipairs(THEME_FILLKEYS) do
     map[key] = saved[key]
   end
-  vim.o.fillchars = encode(map)
+  vim.go.fillchars = encode(map)
   saved_fillchars = nil
 end
 
@@ -317,6 +317,24 @@ function M.apply(opts, palette)
   setup_autocmd()
   -- 首次加载时立即应用一次
   vim.schedule(update_active)
+end
+
+local FLOAT_CORNERS = {
+  square = "single",
+  round = "rounded",
+  -- 双线回纹角 + 细单线边，与 pane_frame 的 meander 风格保持一致
+  meander = { "╔", "─", "╗", "│", "╝", "─", "╚", "│" },
+}
+
+--- 按 frame_corner 返回与其几何一致的 nvim_open_win `border` 配置。
+---@param corner? string "square" | "round" | "meander"
+---@return string|table
+function M.float_border(corner)
+  local spec = FLOAT_CORNERS[corner]
+  if type(spec) == "table" then
+    return vim.deepcopy(spec)
+  end
+  return spec or "rounded"
 end
 
 return M

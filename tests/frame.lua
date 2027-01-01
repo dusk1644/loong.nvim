@@ -411,4 +411,44 @@ end
 t.ok(top_line ~= nil, "flash 亮框期间切 frame_corner = round 应立即重绘为圆角")
 winsep.clear()
 
+-- snacks.explorer 等基于 snacks_layout_box 的侧栏：焦点落入 relative="win" 的子浮窗时，
+-- 仍应把聚焦框画在宿主的 snacks_layout_box 分屏上，与普通侧栏一致。
+vim.o.laststatus = 3
+vim.o.cmdheight = 1
+vim.o.showtabline = 2
+local right_win = setup_layout("vsplit")
+local box_win = other_real_win(right_win)
+local box_buf = vim.api.nvim_create_buf(false, true)
+vim.bo[box_buf].filetype = "snacks_layout_box"
+vim.api.nvim_win_set_buf(box_win, box_buf)
+vim.api.nvim_set_current_win(right_win)
+winsep.setup(
+  { pane_frame = true, pane_frame_mode = "flash", pane_frame_edges = "screen", frame_corner = "meander" },
+  require("loong.colors").get()
+)
+local child_buf = vim.api.nvim_create_buf(false, true)
+vim.bo[child_buf].filetype = "snacks_picker_list"
+local child_win = vim.api.nvim_open_win(child_buf, true, {
+  relative = "win",
+  win = box_win,
+  row = 2,
+  col = 0,
+  width = math.max(10, vim.api.nvim_win_get_width(box_win)),
+  height = math.max(4, vim.api.nvim_win_get_height(box_win) - 2),
+  style = "minimal",
+  zindex = 33,
+})
+winsep.update()
+local box_edges = {}
+for _, f in ipairs(floats()) do
+  if f.win ~= child_win then
+    box_edges[#box_edges + 1] = f
+  end
+end
+check_rect("snacks_layout_box anchored child", "flash", box_win, box_edges)
+vim.api.nvim_win_close(child_win, true)
+pcall(vim.api.nvim_buf_delete, child_buf, { force = true })
+pcall(vim.api.nvim_buf_delete, box_buf, { force = true })
+winsep.clear()
+
 t.done("tests/frame.lua")

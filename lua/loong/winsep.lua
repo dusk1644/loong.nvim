@@ -7,7 +7,7 @@
 -- 分隔线、贴屏幕边不画，更克制但框可能不完整。
 --
 -- 显示模式 pane_frame_mode：
---   · "flash"（默认）：焦点换过去时亮约 2 秒，然后自动收掉。不占行、不动布局，
+--   · "flash"（默认）：焦点换过去时亮约 300ms，然后自动收掉。不占行、不动布局，
 --     框短暂压住 pane 首/末行是看得见的代价，收掉后一个字都不挡。
 --   · "always"：一直显示。顶边用 window-local `winbar` 在 pane 自己顶上占一行，
 --     内容往下滚一行、不被边框压住；底边 Neovim 没有 winfooter、窗口高度又必须
@@ -29,7 +29,7 @@ local CORNERS = {
 local EDGES = { "up", "down", "left", "right" }
 
 -- flash 模式：框亮这么久之后自动收掉（毫秒）
-local FLASH_MS = 2000
+local FLASH_MS = 300
 
 local state = {
   bufs = {}, -- tabpage -> { b1, b2, b3, b4 }，按 tab 隔离避免跨 tab 几何泄漏
@@ -68,8 +68,23 @@ end
 
 local function current_real_win()
   local w = vim.api.nvim_get_current_win()
-  if vim.api.nvim_win_is_valid(w) and vim.api.nvim_win_get_config(w).relative == "" then
+  if not vim.api.nvim_win_is_valid(w) then
+    return nil
+  end
+  local cfg = vim.api.nvim_win_get_config(w)
+  if cfg.relative == "" then
     return w
+  end
+  -- 兼容以 relative="win" 锚定在真实分屏容器内的侧栏插件（如 snacks.explorer）：
+  -- 容器 snacks_layout_box 本身是真实分屏，焦点进入其 input/list 子窗时归属到该容器。
+  if cfg.relative == "win" and cfg.win and vim.api.nvim_win_is_valid(cfg.win) then
+    local host_cfg = vim.api.nvim_win_get_config(cfg.win)
+    if host_cfg.relative == "" then
+      local host_buf = vim.api.nvim_win_get_buf(cfg.win)
+      if vim.api.nvim_buf_is_valid(host_buf) and vim.bo[host_buf].filetype == "snacks_layout_box" then
+        return cfg.win
+      end
+    end
   end
   return nil
 end
@@ -177,14 +192,21 @@ local function show_win(buf, winid, row, col, width, height)
   }
   local id
   if winid and vim.api.nvim_win_is_valid(winid) then
-    vim.api.nvim_win_set_config(winid, cfg)
+    if not pcall(vim.api.nvim_win_set_config, winid, cfg) then
+      return nil
+    end
     id = winid
   else
-    id = vim.api.nvim_open_win(buf, false, cfg)
+    local ok, opened = pcall(vim.api.nvim_open_win, buf, false, cfg)
+    if not ok then
+      return nil
+    end
+    id = opened
   end
   state.mine[id] = true
   -- winhl 是 window option，不能用 config 表传，单独设
-  vim.api.nvim_set_option_value(
+  pcall(
+    vim.api.nvim_set_option_value,
     "winhighlight",
     "Normal:LoongPaneFrame,NormalFloat:LoongPaneFrame",
     { win = id }
@@ -216,12 +238,12 @@ local function real_wins()
   return wins
 end
 
-local function covers_rows(o, row, h)
-  return o.row <= row and o.row + o.h >= row + h
+local function overlaps_rows(o, row, h)
+  return o.row < row + h and o.row + o.h > row
 end
 
-local function covers_cols(o, col, w)
-  return o.col <= col and o.col + o.w >= col + w
+local function overlaps_cols(o, col, w)
+  return o.col < col + w and o.col + o.w > col
 end
 
 --- 只返回真实存在的窗间分隔线位置（不碰屏幕边缘）
@@ -229,7 +251,7 @@ local function shared_edges(row, col, h, w, wins, cur)
   local top, bottom, left, right
   for _, o in ipairs(wins) do
     if o.win ~= cur then
-      if covers_cols(o, col, w) then
+      if overlaps_cols(o, col, w) then
         if o.row + o.h == row - 1 then
           top = row - 1
         end
@@ -237,7 +259,7 @@ local function shared_edges(row, col, h, w, wins, cur)
           bottom = row + h
         end
       end
-      if covers_rows(o, row, h) then
+      if overlaps_rows(o, row, h) then
         if o.col + o.w == col - 1 then
           left = col - 1
         end
@@ -260,15 +282,19 @@ local function screen_edges(row, col, h, w)
 end
 
 --- 计算聚焦窗口四周的边，返回 { edge = {row, col, w, h, text} } 或 nil。
---- 调用前 M.update() 已确认当前焦点在真实窗口上，浮窗不会进入这里。
+--- 调用前 M.update() 已解析出目标真实窗口，浮窗不会直接进入这里。
+---@param curwin? integer
 ---@return table|nil lay
-local function layout()
+local function layout(curwin)
   local wins = real_wins()
   if #wins < 2 then
     return nil -- 只有一个真实窗口时不画（浮窗不算）
   end
 
-  local curwin = vim.api.nvim_get_current_win()
+  curwin = curwin or current_real_win()
+  if not curwin then
+    return nil
+  end
   local cur
   for _, w in ipairs(wins) do
     if w.win == curwin then
@@ -459,16 +485,18 @@ end
 local function draw_edges(tab, frame, lay)
   local bufs = ensure_bufs(tab)
   state.creating = true
-  for i, edge in ipairs(EDGES) do
-    local geo = lay[edge]
-    if geo then
-      fill_buf(tab, edge, bufs[i], geo.text)
-      frame[edge] = show_win(bufs[i], frame[edge], geo.row, geo.col, geo.w, geo.h)
-    else
-      hide_win(frame[edge])
-      frame[edge] = nil
+  pcall(function()
+    for i, edge in ipairs(EDGES) do
+      local geo = lay[edge]
+      if geo then
+        fill_buf(tab, edge, bufs[i], geo.text)
+        frame[edge] = show_win(bufs[i], frame[edge], geo.row, geo.col, geo.w, geo.h)
+      else
+        hide_win(frame[edge])
+        frame[edge] = nil
+      end
     end
-  end
+  end)
   state.creating = false
 end
 
@@ -505,6 +533,15 @@ function M.update(opts)
     return
   end
 
+  local cur_buf = vim.api.nvim_win_get_buf(curwin)
+  local cur_ft = vim.api.nvim_buf_is_valid(cur_buf) and vim.bo[cur_buf].filetype or ""
+  local cf = package.loaded["loong.card_frame"]
+  if type(cf) == "table" and type(cf.is_framed_ft) == "function" and cf.is_framed_ft(cur_ft) then
+    state.last_pane = curwin
+    M.clear()
+    return
+  end
+
   local prev_pane = state.last_pane
   local switched_pane = (prev_pane ~= nil and prev_pane ~= curwin)
   state.last_pane = curwin
@@ -514,13 +551,12 @@ function M.update(opts)
 
   -- flash 模式严格只在「从其他真实 pane 切到当前真实 pane」（或显式开关）时点亮；
   -- 其他时候（临时浮窗开关、窗口缩放、初始化等）绝不点亮。
-  -- 若当前正处于 2 秒点亮期内发生缩放/关窗，仅同步位置（或单窗时收框），不重置计时器。
+  -- 若当前正处于点亮期内发生缩放/关窗，仅同步位置（或单窗时收框），不重置计时器。
   if state.mode == "flash" and not switched_pane and not force_flash then
     if not frame then
       return
     end
-    set_hl(state.palette)
-    local lay = layout()
+    local lay = layout(curwin)
     if not lay then
       M.clear()
       return
@@ -529,14 +565,12 @@ function M.update(opts)
     return
   end
 
-  set_hl(state.palette)
-
   if not frame then
     frame = {}
     state.frames[tab] = frame
   end
 
-  local lay = layout()
+  local lay = layout(curwin)
   if not lay then
     M.clear()
     return
@@ -618,6 +652,34 @@ function M.teardown()
   state.last_pane = nil
 end
 
+local function register_autocmds()
+  local group = vim.api.nvim_create_augroup("LoongPaneFrame", { clear = true })
+  if not state.enabled then
+    return
+  end
+  state.last_pane = current_real_win()
+  vim.api.nvim_create_autocmd(
+    { "WinEnter", "WinNew", "WinClosed", "WinResized", "VimResized", "TabEnter", "VimEnter" },
+    {
+      group = group,
+      callback = function(args)
+        -- 自己开/收边框浮窗也会发 WinNew / WinClosed：不忽略的话每次收框都触发
+        -- 重画，flash 就永远灭不掉。
+        if args.event == "WinClosed" then
+          local id = tonumber(args.match)
+          if id and state.mine[id] then
+            state.mine[id] = nil
+            return
+          end
+        elseif state.creating then
+          return
+        end
+        schedule_update()
+      end,
+    }
+  )
+end
+
 --- 开关（`:Loong pane_frame` 用）。配置是 off 时重新打开回落到 flash。
 function M.enable(v)
   if v and state.mode == "off" then
@@ -625,8 +687,11 @@ function M.enable(v)
   end
   state.enabled = v
   if not v then
+    pcall(vim.api.nvim_del_augroup_by_name, "LoongPaneFrame")
     M.clear_all()
   else
+    set_hl(state.palette)
+    register_autocmds()
     M.update({ flash = true })
   end
 end
@@ -665,34 +730,10 @@ function M.setup(opts, palette)
   state.enabled = state.mode ~= "off"
   if state.enabled then
     set_hl(state.palette)
-  end
-
-  local group = vim.api.nvim_create_augroup("LoongPaneFrame", { clear = true })
-  if state.enabled then
     if corner_changed or edges_changed then
       state.text = {}
     end
-    state.last_pane = current_real_win()
-    vim.api.nvim_create_autocmd(
-      { "WinEnter", "WinNew", "WinClosed", "WinResized", "VimResized", "TabEnter", "VimEnter" },
-      {
-        group = group,
-        callback = function(args)
-          -- 自己开/收边框浮窗也会发 WinNew / WinClosed：不忽略的话每次收框都触发
-          -- 重画，flash 就永远灭不掉。
-          if args.event == "WinClosed" then
-            local id = tonumber(args.match)
-            if id and state.mine[id] then
-              state.mine[id] = nil
-              return
-            end
-          elseif state.creating then
-            return
-          end
-          schedule_update()
-        end,
-      }
-    )
+    register_autocmds()
     if state.mode == "always" then
       schedule_update()
     elseif prev_mode == "always" then
@@ -706,6 +747,7 @@ function M.setup(opts, palette)
       end
     end
   else
+    pcall(vim.api.nvim_del_augroup_by_name, "LoongPaneFrame")
     M.clear_all()
   end
 end

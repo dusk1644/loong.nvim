@@ -328,8 +328,14 @@ function M.apply_default(opts, with_loong_palette)
     if use_live or type(opts) ~= "table" then
       return live.seal ~= false, live.clock ~= false
     end
-    local seal = opts.seal ~= nil and opts.seal or live.seal
-    local clock = opts.clock ~= nil and opts.clock or live.clock
+    local seal = live.seal
+    if opts.seal ~= nil then
+      seal = opts.seal
+    end
+    local clock = live.clock
+    if opts.clock ~= nil then
+      clock = opts.clock
+    end
     return seal ~= false, clock ~= false
   end
 

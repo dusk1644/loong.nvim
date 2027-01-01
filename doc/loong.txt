@@ -78,14 +78,16 @@ LazyVim：把上面的 spec 放进 lua/plugins/，并在 lua/config/lazy.lua 里
       },
       seal = true,             -- 印章式 mode 段；false 回经典 NORMAL 文字
       clock = true,            -- lualine 右侧中国时辰段
+      flag = "arrow",          -- 状态栏旗帜形状：arrow | round | slant | none
       logo = true,             -- snacks.dashboard 盘龙默认 header
       offset = 8,              -- 时辰与时辰点缀共用的时区偏移（默认 UTC+8）
       terminal_colors = true,  -- 写入 terminal_color_0..15
       dim_inactive = true,     -- 非活动窗口背景压暗
       active_border = false,   -- 活动 pane 分隔线改点缀色（默认关）
       pane_frame = true,       -- 给聚焦 pane 画一圈框
-      pane_frame_mode = "flash", -- flash 亮约两秒后收（默认）| always | off
+      pane_frame_mode = "flash", -- flash 亮约 300ms 后收（默认）| always | off
       pane_frame_edges = "screen", -- screen 贴屏幕边画；shared 只画窗间线
+      card_frame = true,       -- 侧栏带标题四边卡片边框（NvimTree / neo-tree / 自定义注册）
       frame_corner = "meander", -- 四角：meander（╔╗╚╝）| square | round
       accent = "shichen",      -- 点缀色来源，见 |loong-config-accent|
       theme = "封狼居胥",       -- 子主题，见 |loong-config-theme|
@@ -108,8 +110,9 @@ mode ~
                                               *loong-config-transparent*
 transparent ~
     true 时主画布、非活动窗（NormalNC）、消息区（MsgArea/MsgSeparator）、
-    分隔线以及文件树/picker 主面板背景统一设为 NONE，透出终端背景；弹出浮窗
-    与补全菜单保持 surface 底色以保证可读性。适合搭配半透明终端。
+    分隔线以及文件树/picker 主面板背景统一设为 NONE，透出终端背景；线框浮窗
+    保持主背景底色（p.bg），补全菜单保持 surface 底色以保证可读性。适合搭配
+    半透明终端。
 
                                               *loong-config-active_border*
 active_border ~
@@ -157,7 +160,7 @@ pane_frame ~
                                               *loong-config-pane_frame_mode*
 pane_frame_mode ~
     框的显示模式，默认 "flash"：
-        "flash"   焦点换过去时亮约两秒，然后自动收掉。不占行、不动布局
+        "flash"   焦点换过去时亮约 300ms，然后自动收掉。不占行、不动布局
         "always"  一直显示。顶边用 winbar 占一行不压内容；底边压住 pane
                   最后一行（无 winfooter，见 |loong-config-pane_frame|）
         "off"     不画，等同 `pane_frame = false`
@@ -313,9 +316,9 @@ sections.lualine_a 也是 "mode"，光看它分不出「默认」和「想关」
 中国古典色，全部定义在 lua/loong/palette.lua，是全项目唯一色源。
 
     角色         中文名    HEX
-    主背景       墨       #0B0B0D   （活动代码主画布 Normal）
+    主背景       墨       #0B0B0D   （活动代码主画布 Normal 与纯净线框浮窗 NormalFloat / WhichKey / Noice / LazyGit）
     次背景       玄       #141216   （侧栏 NormalSB / 文件树 / 代码块；只此青綠与昭昭日月自带青墨/赭墨调校）
-    浮窗/目录    黛       #1D1B22   （NormalFloat / WhichKeyNormal / Noice / LazyGit / Pmenu / 文件树整行目录背景 SnacksExplorerDirLine；搜索框用 surface2）
+    目录/菜单    黛       #1D1B22   （Pmenu / BlinkCmp / 文件树整行目录背景 SnacksExplorerDirLine；搜索框用 surface2）
     凹槽/压暗    幽墨     #08080A   （NormalNC / BufferLineFill 凹槽轨道）
     选中/活动卡  黛青     #23282B / #2E3A40（Visual / PmenuSel / 满涂色块活动标签 BufferLineBufferSelected）
     结构边框     暗胭脂   #5E272C

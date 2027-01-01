@@ -19,7 +19,7 @@ A curated classical Chinese Neovim **colorscheme collection** and **UI component
 
 ## Curated Colorschemes (Sub-themes)
 
-loong ships multiple distinct sub-themes selectable via `theme` (default `"封狼居胥"` / `"han"`), orthogonal to `variant` (`default` / `blade` / `paper`). Canonical names are Traditional Chinese, and ASCII aliases (`"han"`, `"song"`, `"ming"`) are accepted everywhere for convenience. Sub-themes reshape structural borders, titles, active tabs, cursor line numbers, float/picker matches, the coiled-dragon logo, and the Normal-mode seal, while keeping syntax legibility and `accent = "shichen"` untouched.
+loong ships multiple distinct sub-themes selectable via `theme` (default `"封狼居胥"` / `"han"`), orthogonal to `variant` (`default` / `blade` / `paper`). Canonical names are Traditional Chinese, and ASCII aliases (`"han"`, `"song"`, `"ming"`) are accepted everywhere for convenience. Sub-themes reshape surface tiers, structural borders, titles, active tabs, cursor line numbers, float/picker matches, the coiled-dragon logo, the Normal-mode seal, and optional sub-theme syntax palettes (such as `只此青綠`'s azurite-blue & jade-green syntax), while keeping `accent = "shichen"` and terminal 16 colors untouched.
 
 | Sub-theme (Alias) | Spirit | Contrast principle | Key colors |
 |---|---|---|---|
@@ -34,9 +34,9 @@ Beyond structural borders, loong separates workspace depth through four tonal su
 | Tier | Token | Used For |
 |---|---|---|
 | Recessed | `gutter` | Inactive dimmed windows (`NormalNC`), `TabLineFill` / `BufferLineFill` track |
-| Primary Canvas | `bg` | Active code buffers (`Normal`) |
+| Primary Canvas / Floats | `bg` | Active code buffers (`Normal`) and framed floating cards (`NormalFloat`, `FloatBorder`, `FloatTitle`, `WhichKeyNormal`, `NoiceCmdlinePopup`, `LazyGitFloat`, `SnacksInputNormal`) |
 | Sidebar / Panel | `bg_alt` | Sidebars & file rows (`NormalSB`, `SnacksExplorerNormal`, `NvimTree`, `NeoTree`, `Trouble`, `card_frame`, Markdown code blocks) |
-| Elevated Float / Dir | `surface` / `surface2` | Floating cards, borders & titles (`NormalFloat`, `FloatBorder`, `FloatTitle`, `WhichKeyNormal`, `NoiceCmdlinePopup`, `LazyGitFloat`, `Pmenu`), full-row explorer folders (`SnacksExplorerDirLine`, `NvimTreeFolderName`), and explorer top search input (`SnacksPickerInput`) |
+| Menu / Dir / Input | `surface` / `surface2` | Completion & popup menus (`Pmenu`, `BlinkCmpMenu`), full-row explorer folders (`SnacksExplorerDirLine`, `NvimTreeFolderName`), and explorer top search input (`SnacksPickerInput`) |
 | Active Tab / Selection | `dousha` | Filled active buffer tab (`BufferLineBufferSelected`, `TabLineSel`) and menu/list selection (`PmenuSel`, `SnacksPickerListCursorLine`) |
 
 ```lua
@@ -200,8 +200,8 @@ and there is no outer frame at the screen edge.
 </div>
 
 `"meander"` (default, `╔╗╚╝`), `"square"` (`┌┐└┘`) or `"round"` (`╭╮╰╯`).
-`pane_frame_mode` picks how long it stays: `"flash"` (default) lights it up for about two
-seconds when focus moves and then removes it; `"always"` keeps it on; `"off"` is the same
+`pane_frame_mode` picks how long it stays: `"flash"` (default) lights it up for about
+300ms when focus moves and then removes it; `"always"` keeps it on; `"off"` is the same
 as `pane_frame = false`. The default flash never touches the layout and nothing stays
 hidden. With the default `pane_frame_edges = "screen"` the frame is drawn at screen edges
 too, so it is always complete; `"shared"` draws only real window seams (more restrained,
@@ -291,7 +291,7 @@ require("loong").setup({
   dim_inactive = true,        -- dim inactive window backgrounds
   active_border = false,      -- opt-in: tint the focused pane's separators with the accent
   pane_frame = true,          -- frame around the focused pane (native floats)
-  pane_frame_mode = "flash",  -- "flash" (light up ~2s on focus, default) | "always" | "off"
+  pane_frame_mode = "flash",  -- "flash" (light up ~300ms on focus, default) | "always" | "off"
   pane_frame_edges = "screen", -- "screen": draw at screen edges too (default, complete frame) | "shared": real window seams only
   card_frame = true,          -- titled 4-sided card border for sidebars (NvimTree, neo-tree, or custom via loong.card_frame.register)
   frame_corner = "meander",   -- pane/card frame corners: "meander" (╔╗╚╝) | "square" (┌┐└┘) | "round" (╭╮╰╯)

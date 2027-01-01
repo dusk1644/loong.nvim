@@ -2,6 +2,8 @@
 -- 并以窗口级空白间隙替代竖向分割线。风格与配色统一跟随 loong 的 frame_corner 与色板。
 local M = {}
 
+local TITLE_NS = vim.api.nvim_create_namespace("loong_card_frame")
+
 local CORNERS = {
   round = { tl = "╭", tr = "╮", bl = "╰", br = "╯", h = "─", v = "│" },
   square = { tl = "┌", tr = "┐", bl = "└", br = "┘", h = "─", v = "│" },
@@ -184,7 +186,7 @@ local function ensure_entry(tab, target_win)
   entry = {
     bufs = bufs,
     wins = {},
-    ns = vim.api.nvim_create_namespace("loong_card_frame_" .. target_win),
+    ns = TITLE_NS,
   }
   state.tab_frames[tab][target_win] = entry
   return entry
@@ -236,7 +238,7 @@ function M.set_hl(palette)
     local sb_bg = is_transparent and "NONE" or (palette.bg_alt or palette.bg)
     vim.api.nvim_set_hl(0, "LoongCardNormal", { fg = palette.fg, bg = sb_bg })
     vim.api.nvim_set_hl(0, "LoongCardNormalNC", { fg = palette.muted, bg = sb_bg })
-    vim.api.nvim_set_hl(0, "LoongCardEndOfBuffer", { fg = sb_bg, bg = sb_bg })
+    vim.api.nvim_set_hl(0, "LoongCardEndOfBuffer", { fg = palette.bg_alt or palette.bg, bg = sb_bg })
     vim.api.nvim_set_hl(0, "LoongCardFrame", { fg = palette.border, bg = sb_bg })
     vim.api.nvim_set_hl(0, "LoongCardFrameActive", {
       fg = palette.border_active or palette.ui_primary or palette.accent,
@@ -290,7 +292,7 @@ function M.refresh_accent(palette)
 end
 
 local function build_top_border(width, spec, focused)
-  local c = CORNERS[state.corner] or CORNERS.round
+  local c = CORNERS[state.corner] or CORNERS.meander
   if width <= 2 then
     return string.rep(c.h, math.max(1, width)), nil
   end
@@ -323,7 +325,16 @@ local function draw_card_frame(tab, target_win, spec, focused)
   local max_row = vim.o.lines - vim.o.cmdheight - 1 - (vim.o.laststatus > 0 and 1 or 0)
   local full_bottom = math.min(win_row + total_h - 1, max_row)
   local max_span_h = full_bottom - win_row + 1
+  local function clear_target()
+    local existing = state.tab_frames[tab] and state.tab_frames[tab][target_win]
+    if existing then
+      destroy_entry(existing)
+      state.tab_frames[tab][target_win] = nil
+    end
+  end
+
   if w < 4 or max_span_h < 3 then
+    clear_target()
     return
   end
 
@@ -350,6 +361,7 @@ local function draw_card_frame(tab, target_win, spec, focused)
 
   local span_h = bottom_row - top_row + 1
   if span_h < 3 then
+    clear_target()
     return
   end
 
@@ -461,29 +473,58 @@ function M.update()
 
   local tab = vim.api.nvim_get_current_tabpage()
   local cur_win = vim.api.nvim_get_current_win()
-  local real_wins = {}
+  local tab_wins = vim.api.nvim_tabpage_list_wins(tab)
+  local tab_win_set = {}
   local sidebar_wins = {}
+  local has_sidebar = false
 
-  for _, w in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+  for _, w in ipairs(tab_wins) do
     if vim.api.nvim_win_is_valid(w) and vim.api.nvim_win_get_config(w).relative == "" then
-      local pos = vim.api.nvim_win_get_position(w)
-      local info = {
-        win = w,
-        row = pos[1],
-        col = pos[2],
-        w = vim.api.nvim_win_get_width(w),
-        h = vim.api.nvim_win_get_height(w),
-      }
-      real_wins[#real_wins + 1] = info
+      tab_win_set[w] = true
       local b = vim.api.nvim_win_get_buf(w)
       local ft = vim.api.nvim_buf_is_valid(b) and vim.bo[b].filetype or ""
       if specs[ft] then
         sidebar_wins[w] = specs[ft]
+        has_sidebar = true
       end
     end
   end
 
-  local frames = state.tab_frames[tab] or {}
+  local frames = state.tab_frames[tab]
+  if not has_sidebar then
+    if frames then
+      for w, entry in pairs(frames) do
+        destroy_entry(entry)
+        frames[w] = nil
+      end
+      state.tab_frames[tab] = nil
+    end
+    for w in pairs(state.saved_fillchars) do
+      if not vim.api.nvim_win_is_valid(w) or tab_win_set[w] then
+        restore_vert_sep(w)
+      end
+    end
+    for w in pairs(state.saved_foldcolumn) do
+      if not vim.api.nvim_win_is_valid(w) or tab_win_set[w] then
+        restore_left_gutter(w)
+      end
+    end
+    return
+  end
+
+  local real_wins = {}
+  for w in pairs(tab_win_set) do
+    local pos = vim.api.nvim_win_get_position(w)
+    real_wins[#real_wins + 1] = {
+      win = w,
+      row = pos[1],
+      col = pos[2],
+      w = vim.api.nvim_win_get_width(w),
+      h = vim.api.nvim_win_get_height(w),
+    }
+  end
+
+  frames = frames or {}
   for w, entry in pairs(frames) do
     if not sidebar_wins[w] then
       destroy_entry(entry)
@@ -491,32 +532,16 @@ function M.update()
     end
   end
 
-  -- 隐藏侧栏自身右侧以及紧邻侧栏左侧的竖向分割线；同列上下叠放或紧贴底部留白画布时同时隐藏横向分割线。
+  -- 隐藏侧栏自身右侧以及紧邻侧栏左侧的竖向分割线；同列上下叠放时同时隐藏横向分割线。
   local want_hidden_sep = {}
   local want_hidden_horiz = {}
-  local has_bottom_spacer = false
-  for _, info in ipairs(real_wins) do
-    local b = vim.api.nvim_win_get_buf(info.win)
-    if vim.api.nvim_buf_is_valid(b) and vim.bo[b].filetype == "avim-spacer" then
-      local kind = vim.b[b].avim_spacer_kind
-      if kind == "bottom" or (kind == nil and info.row > 0) then
-        has_bottom_spacer = true
-      end
-    end
-  end
   for _, info in ipairs(real_wins) do
     if sidebar_wins[info.win] then
       want_hidden_sep[info.win] = true
-      if has_bottom_spacer then
-        want_hidden_horiz[info.win] = true
-      end
       for _, other in ipairs(real_wins) do
         if other.win ~= info.win then
           if other.col + other.w == info.col - 1 then
             want_hidden_sep[other.win] = true
-            if has_bottom_spacer then
-              want_hidden_horiz[other.win] = true
-            end
           elseif sidebar_wins[other.win] and other.col == info.col and other.row > info.row then
             want_hidden_horiz[info.win] = true
           end
@@ -526,7 +551,7 @@ function M.update()
   end
 
   for w in pairs(state.saved_fillchars) do
-    if not want_hidden_sep[w] then
+    if (not vim.api.nvim_win_is_valid(w) or tab_win_set[w]) and not want_hidden_sep[w] then
       restore_vert_sep(w)
     end
   end
@@ -541,7 +566,7 @@ function M.update()
     end
   end
   for w in pairs(state.saved_foldcolumn) do
-    if not want_gutter[w] then
+    if (not vim.api.nvim_win_is_valid(w) or tab_win_set[w]) and not want_gutter[w] then
       restore_left_gutter(w)
     end
   end
@@ -585,7 +610,7 @@ function M.apply(opts, palette)
   opts = opts or {}
   state.active = true
   state.enabled = opts.card_frame ~= false
-  state.corner = CORNERS[opts.frame_corner] and opts.frame_corner or "round"
+  state.corner = CORNERS[opts.frame_corner] and opts.frame_corner or "meander"
   state.palette = palette
   M.set_hl(palette)
 

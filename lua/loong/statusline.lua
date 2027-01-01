@@ -154,7 +154,10 @@ function M.mode_flag(opts)
   opts = opts or {}
   local raw_mode = opts.mode or vim.api.nvim_get_mode().mode
   local meta, seal = resolve_mode_meta(raw_mode)
-  local use_seal = opts.seal ~= nil and opts.seal or state.seal
+  local use_seal = state.seal
+  if opts.seal ~= nil then
+    use_seal = opts.seal
+  end
   local text = use_seal and ("  " .. seal .. "  ") or (" " .. meta.label .. " ")
   local ch = M.flag_chars(opts.flag).left
   if ch ~= "" then
